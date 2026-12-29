@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="280" height="510" viewBox="0 0 280 510">
+  <defs>
+    <linearGradient id="brass"><stop stop-color="#815436"/><stop offset=".33" stop-color="#d8b073"/><stop offset=".6" stop-color="#f7d9a1"/><stop offset="1" stop-color="#946440"/></linearGradient>
+    <radialGradient id="shadow"><stop stop-color="#6e4333" stop-opacity=".32"/><stop offset="1" stop-color="#6e4333" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="191" cy="487" rx="81" ry="19" fill="url(#shadow)"/>
+  <path d="M201 472V161C201 69 162 25 112 26 70 27 52 51 51 73" fill="none" stroke="#855737" stroke-width="12"/>
+  <path d="M201 472V161C201 69 162 25 112 26 70 27 52 51 51 73" fill="none" stroke="#dfbd80" stroke-width="7"/>
+  <path d="M203 464V161C203 71 163 29 112 28" fill="none" stroke="#ffdfa1" stroke-width="2"/>
+  <path d="M10 128q2-63 46-63t47 63z" fill="url(#brass)" stroke="#9c6a41" stroke-width="2"/>
+  <ellipse cx="56" cy="128" rx="46" ry="11" fill="#fff0c8" stroke="#a97a4e" stroke-width="2"/>
+  <path d="M28 105q7-22 19-28" fill="none" stroke="#ffe4ac" stroke-width="3" stroke-linecap="round"/>
+  <path d="M155 473h91v10q0 12-45 12t-46-12z" fill="url(#brass)" stroke="#916043" stroke-width="2"/>
+  <ellipse cx="201" cy="473" rx="45" ry="12" fill="url(#brass)" stroke="#916043" stroke-width="2"/>
+</svg>

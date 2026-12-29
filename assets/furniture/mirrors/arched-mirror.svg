@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="485" viewBox="0 0 260 485">
+  <defs>
+    <linearGradient id="gold"><stop stop-color="#845839"/><stop offset=".19" stop-color="#c9945d"/><stop offset=".53" stop-color="#f8dca8"/><stop offset=".79" stop-color="#b6814c"/><stop offset="1" stop-color="#815537"/></linearGradient>
+    <linearGradient id="glass" x2=".85" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#f4e3da"/><stop offset=".47" stop-color="#d7c6c6"/><stop offset="1" stop-color="#a697aa"/></linearGradient>
+    <radialGradient id="shadow"><stop stop-color="#67463e" stop-opacity=".3"/><stop offset="1" stop-color="#67463e" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="132" cy="462" rx="122" ry="18" fill="url(#shadow)"/>
+  <path d="M29 447V154C29 55 69 21 130 21s101 34 101 133v293q0 12-12 12H41q-12 0-12-12z" fill="url(#gold)" stroke="#795136" stroke-width="4"/>
+  <path d="M49 439V154c0-84 30-115 81-115s81 31 81 115v285z" fill="url(#glass)" stroke="#fff0bd" stroke-width="2"/>
+  <path d="M52 175 183 65q11 13 16 31L52 238zm0 133 155-133v21L52 338z" fill="#fff9f3" opacity=".37"/>
+  <path d="M47 441h166m-170 1V154c0-88 34-122 87-122s87 34 87 122v288" fill="none" stroke="#97603d" stroke-width="2"/>
+  <path d="M94 26c11-15 24-10 36-22 12 12 25 7 36 22" fill="url(#gold)" stroke="#986c4c" stroke-width="2"/>
+</svg>

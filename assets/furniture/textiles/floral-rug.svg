@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="690" height="285" viewBox="0 0 690 285">
+  <defs>
+    <linearGradient id="rug" x2=".3" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#ead3c6"/><stop offset="1" stop-color="#c69692"/></linearGradient>
+    <pattern id="flowers" width="58" height="37" patternUnits="userSpaceOnUse">
+      <path d="M29 3q16 4 17 15T29 34Q13 30 12 18T29 3Z M22 18l7-7 7 7-7 8Z" fill="none" stroke="#a36f77" stroke-width="1" opacity=".5"/>
+      <circle cx="29" cy="18" r="2" fill="#e9b9b3"/>
+    </pattern>
+    <clipPath id="field"><path d="M122 39h446l78 201H45z"/></clipPath>
+  </defs>
+  <path d="M111 20h468l102 242H9z" fill="#54322d" opacity=".18"/>
+  <path d="M110 14h470l98 243H12z" fill="url(#rug)" stroke="#ae7d78" stroke-width="2"/>
+  <path d="M122 39h446l78 201H45z" fill="#e4bfb4" stroke="#a27173" stroke-width="2"/>
+  <g clip-path="url(#field)">
+    <path d="M43 40h607v202H43z" fill="url(#flowers)"/>
+    <path d="M345 73q69 14 114 67-46 56-114 73-68-17-114-73 45-53 114-67z" fill="#d9a7a4" stroke="#a6757b" stroke-width="3"/>
+    <path d="M345 95q36 30 74 45-38 15-74 46-35-31-74-46 39-15 74-45z" fill="#efcec0" stroke="#ba8586" stroke-width="2"/>
+    <path d="M345 117q11 18 27 23-16 6-27 23-11-17-27-23 16-5 27-23z" fill="#be8585"/>
+  </g>
+  <path d="M25 242 119 27h452l94 215M22 248h646" fill="none" stroke="#f6dbcb" stroke-width="2"/>
+  <path d="M22 259l-5 14m22-14-5 14m22-14-5 14m22-14-5 14m22-14-5 14m22-14-5 14m22-14-5 14m22-14-5 14m22-14-4 14m21-14-4 14m21-14-3 14m20-14-3 14m20-14-3 14m20-14-3 14m20-14-2 14m19-14-2 14m19-14-2 14m19-14-1 14m18-14v14m17-14v14m17-14v14m17-14 1 14m16-14 2 14m15-14 2 14m15-14 2 14m15-14 3 14m14-14 3 14m14-14 3 14m14-14 3 14m14-14 4 14m13-14 4 14m13-14 5 14m12-14 5 14m12-14 5 14m12-14 5 14m12-14 5 14m12-14 5 14m12-14 5 14m12-14 5 14" stroke="#ba8c87" stroke-width="2"/>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="275" height="337" viewBox="0 0 275 337">
+  <defs>
+    <linearGradient id="wood"><stop stop-color="#925c43"/><stop offset=".51" stop-color="#ddb484"/><stop offset="1" stop-color="#a96e4c"/></linearGradient>
+    <linearGradient id="sky" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#ca9eac"/><stop offset="1" stop-color="#f4d1ba"/></linearGradient>
+  </defs>
+  <rect x="17" y="13" width="247" height="313" rx="2" fill="#6c4038" opacity=".17"/>
+  <rect x="10" y="7" width="249" height="313" rx="2" fill="url(#wood)" stroke="#956144" stroke-width="2"/>
+  <path d="M19 16h231v295H19z" fill="#fbecdc" stroke="#e9c899" stroke-width="2"/>
+  <path d="M39 37h192v252H39z" fill="url(#sky)"/>
+  <circle cx="174" cy="99" r="31" fill="#ffdec0" opacity=".75"/>
+  <path d="M39 187q34-30 69-11 36 15 72-15 17-14 51-12v140H39z" fill="#b1848a"/>
+  <path d="M110 233q29-23 37-123 8 100 37 123m-47-57h20m-29 33h38m-19-99V88" fill="none" stroke="#7f596b" stroke-width="4" stroke-linecap="round"/>
+  <path d="m39 204 21-16 13 5 18-21 21 16 8 55 14-7 26 7 5 15 27-43 18 11 21-14v77H39z" fill="#926c77"/>
+  <path d="M39 269q39-28 91-8t101-10v38H39z" fill="#735869"/>
+  <path d="M55 230V211m14 14v-19m22 13v-24m8 56v-19m89 20v-18m16 18v-14" stroke="#efc7b1" stroke-width="3" opacity=".65"/>
+</svg>

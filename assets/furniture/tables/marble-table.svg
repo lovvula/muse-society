@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="220" viewBox="0 0 440 220">
+  <defs>
+    <linearGradient id="base"><stop stop-color="#99776e"/><stop offset=".28" stop-color="#d5bbb0"/><stop offset=".65" stop-color="#ebd6c9"/><stop offset="1" stop-color="#aa8a7e"/></linearGradient>
+    <linearGradient id="top" x2=".12" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff5e8"/><stop offset="1" stop-color="#d8beb1"/></linearGradient>
+    <radialGradient id="shadow"><stop stop-color="#5a3c35" stop-opacity=".32"/><stop offset="1" stop-color="#5a3c35" stop-opacity="0"/></radialGradient>
+    <clipPath id="marble"><ellipse cx="220" cy="56" rx="205" ry="46"/></clipPath>
+  </defs>
+  <ellipse cx="222" cy="198" rx="197" ry="20" fill="url(#shadow)"/>
+  <path d="M125 85h190l-8 91q-1 24-87 28-86-4-87-28z" fill="url(#base)" stroke="#aa8a7c" stroke-width="2"/>
+  <path d="M145 107q38 25 59 30t34 37l27 21m28-78q-17 26-40 29t-38 29l-16 20" fill="none" stroke="#9f7d73" stroke-opacity=".39" stroke-width="2"/>
+  <path d="M15 56h410v18c0 25-92 45-205 45S15 99 15 74z" fill="url(#base)" stroke="#a88a7b" stroke-width="2"/>
+  <ellipse cx="220" cy="56" rx="205" ry="46" fill="url(#top)" stroke="#bd9b8b" stroke-width="2"/>
+  <g clip-path="url(#marble)" fill="none" stroke="#ad8b7b" stroke-opacity=".48">
+    <path d="M1 74q41-41 94-29t103-14q27-18 54-23l38-10M79 110q32-32 78-36t77-12q43-17 66-15l95-4m-102 59q14-18 46-24t53-20l35-13" stroke-width="2"/>
+    <path d="M78 53l34 6 33-10m119 3 18 18 42 3 21 9m-141 1 11 11 24 10"/>
+  </g>
+  <path d="M22 76q51 31 200 30t195-29" fill="none" stroke="#fbecdf" stroke-width="2"/>
+</svg>

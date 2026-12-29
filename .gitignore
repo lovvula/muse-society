@@ -1,0 +1,4 @@
+node_modules/
+.muse-pnpm-store/
+dist/
+*.log

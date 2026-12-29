@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="275" height="510" viewBox="0 0 275 510">
+  <defs>
+    <linearGradient id="pot"><stop stop-color="#a98a74"/><stop offset=".4" stop-color="#e2c7ab"/><stop offset="1" stop-color="#ad8e75"/></linearGradient>
+    <linearGradient id="leaf" x2=".35" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#abb089"/><stop offset="1" stop-color="#596746"/></linearGradient>
+    <radialGradient id="shadow"><stop stop-color="#694a38" stop-opacity=".32"/><stop offset="1" stop-color="#694a38" stop-opacity="0"/></radialGradient>
+    <g id="sprig" fill="url(#leaf)" stroke="#6e7957" stroke-width="1.1">
+      <path d="M0 0q-10-28 0-45 13 16 0 45zm-4 5Q-32 2-37-23-13-21-4 5zM4 13q9-26 35-30Q33 10 4 13zm-6 12q-23 4-37-17 25-5 37 17zm5 11q15-20 37-14Q31 42 3 36z"/>
+      <path d="M0-37 1 49" stroke="#8e8d65" fill="none"/>
+    </g>
+  </defs>
+  <ellipse cx="136" cy="479" rx="120" ry="24" fill="url(#shadow)"/>
+  <path d="M141 421q-10-138 5-258m-7 181q-22-118-74-165m72 115q29-106 76-128m-77 76q-17-96-52-145m55 111q20-103 44-130" fill="none" stroke="#78634b" stroke-width="8" stroke-linecap="round"/>
+  <path d="M136 364q-8-118 13-220m-13 167q-21-84-64-121" fill="none" stroke="#b39a69" stroke-opacity=".55" stroke-width="2"/>
+  <use href="#sprig" transform="translate(139 68) rotate(6)"/>
+  <use href="#sprig" transform="translate(84 103) rotate(-32) scale(.95)"/>
+  <use href="#sprig" transform="translate(175 99) rotate(24) scale(.94)"/>
+  <use href="#sprig" transform="translate(47 143) rotate(-43)"/>
+  <use href="#sprig" transform="translate(221 133) rotate(42) scale(.95)"/>
+  <use href="#sprig" transform="translate(118 151) rotate(-18)"/>
+  <use href="#sprig" transform="translate(164 157) rotate(11)"/>
+  <use href="#sprig" transform="translate(72 200) rotate(-50)"/>
+  <use href="#sprig" transform="translate(195 199) rotate(46)"/>
+  <use href="#sprig" transform="translate(145 225) rotate(19) scale(.87)"/>
+  <use href="#sprig" transform="translate(92 249) rotate(-38) scale(.76)"/>
+  <use href="#sprig" transform="translate(179 256) rotate(37) scale(.75)"/>
+  <path d="M74 382h127l-12 80q-4 20-52 20t-52-20z" fill="url(#pot)" stroke="#9e806c" stroke-width="2"/>
+  <ellipse cx="137" cy="382" rx="64" ry="17" fill="#735746" stroke="#d0af90" stroke-width="5"/>
+  <path d="M137 363v24" stroke="#7c664c" stroke-width="7" stroke-linecap="round"/>
+  <path d="m92 410 5 45m12-42 4 51m12-50 2 54m13-54v55m15-55-1 53m14-55-3 51m15-54-4 46" stroke="#967963" stroke-opacity=".45" stroke-width="2"/>
+</svg>
