@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import {
-  Check, Circle, Droplet, Ellipsis, Eye, Heart, LockKeyhole, Maximize, Minimize,
+  Check, Circle, Droplet, Ellipsis, Eye, Flower2, Heart, LockKeyhole, Maximize, Minimize,
   Paintbrush, Redo2, ScanFace, Shirt, Smile, Sparkles, Undo2, Waves,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -16,6 +16,7 @@ const sectionButtons = [
   { id: 'body', label: 'Тело', Icon: Shirt, title: 'Выбери тип фигуры и оттенок кожи' },
   { id: 'appearance', label: 'Внешность', Icon: Smile, title: 'Настрой черты лица' },
   { id: 'hair', label: 'Прически', Icon: Waves, title: 'Выбери прическу и цвет волос' },
+  { id: 'accessories', label: 'Аксессуары', Icon: Flower2, title: 'Выбери аксессуар для волос' },
 ] as const
 type Section = typeof sectionButtons[number]['id']
 
@@ -41,7 +42,7 @@ function ChoiceGroup({
   const group = getGroup(groupId)
   const options = group.choices.filter((choice) => filter === 'all' || choice.group === filter)
   const groupClass = options[0]?.swatch ? 'swatches'
-    : groupId === 'figure' || groupId === 'hair' || groupId === 'face' ? 'tall-choices'
+    : groupId === 'figure' || groupId === 'hair' || groupId === 'face' || groupId === 'accessories' ? 'tall-choices'
       : groupId === 'nose' || groupId === 'lips' ? 'wide-choices' : 'small-choices'
   const Placeholder = icons[groupId] ?? Circle
 
@@ -172,7 +173,9 @@ export function Salon({ editor, layers }: { editor: Editor; layers: readonly Lay
               <ChoiceGroup groupId="hairColor" editor={editor} />
             </>
           )}
-          {section === 'appearance' && faceTab === 'features' ? (
+          {section === 'accessories' ? (
+            <ChoiceGroup groupId="accessories" editor={editor} />
+          ) : section === 'appearance' && faceTab === 'features' ? (
             <p className="asset-note"><Sparkles size={15} /> Веснушки и родинки — пробные слои для проверки редактора.</p>
           ) : (
             <p className="asset-note"><LockKeyhole size={14} /> Ячейки с замком ожидают отдельные ассеты.</p>

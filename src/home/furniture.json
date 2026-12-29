@@ -37,6 +37,7 @@
   },
   {
     "id": "arched-mirror",
+    "action": "look",
     "name": "Арочное зеркало",
     "category": "decor",
     "asset": "mirrors/arched-mirror.svg",

@@ -1,7 +1,7 @@
 export const slots = [
   'hair-back', 'body', 'head', 'face', 'nose', 'lips', 'eyes', 'iris', 'brows',
-  'lashes', 'freckles', 'moles', 'base-clothing', 'clothing', 'shoes',
-  'accessories', 'hair-front',
+  'lashes', 'freckles', 'moles', 'base-clothing', 'shoes', 'bottom', 'top',
+  'dress', 'clothing', 'outerwear', 'jewelry', 'hair-front', 'bag', 'accessories',
 ] as const
 
 export type Slot = typeof slots[number]
@@ -46,7 +46,8 @@ export const slotLabels: Record<Slot, string> = {
   nose: 'Нос', lips: 'Губы', eyes: 'Глаза', iris: 'Радужка', brows: 'Брови',
   lashes: 'Ресницы', freckles: 'Веснушки', moles: 'Родинки',
   'base-clothing': 'Базовая одежда', clothing: 'Одежда', shoes: 'Обувь',
-  accessories: 'Аксессуары', 'hair-front': 'Волосы спереди',
+  bottom: 'Брюки и юбки', top: 'Топы', dress: 'Платья', outerwear: 'Верхняя одежда',
+  jewelry: 'Украшения', bag: 'Сумки', accessories: 'Аксессуары', 'hair-front': 'Волосы спереди',
 }
 
 export function layerOrder(layer: Layer) {

@@ -1,10 +1,13 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent, MouseEvent } from 'react'
-import { Check, Eye, EyeOff, House, Layers3, LocateFixed, Maximize, Minimize, Redo2, Undo2 } from 'lucide-react'
+import { Armchair, Camera, Check, Eye, EyeOff, House, Layers3, LocateFixed, Minimize, Redo2, Shirt, Undo2 } from 'lucide-react'
 import type { Layer } from '../character/model.ts'
+import { WardrobePanel } from '../wardrobe/WardrobePanel.tsx'
+import type { Category } from '../wardrobe/catalog.ts'
+import type { useWardrobe } from '../wardrobe/useWardrobe.ts'
 import { furnitureArtwork } from './artwork.ts'
 import { findFurniture } from './catalog.ts'
-import type { Point } from './catalog.ts'
+import type { FurnitureAction, Point } from './catalog.ts'
 import { Inventory } from './Inventory.tsx'
 import { ObjectControls, RoomLayers } from './RoomControls.tsx'
 import { RoomButton } from './RoomButton.tsx'
@@ -19,12 +22,25 @@ const directions = {
   ArrowLeft: { x: -1, y: 0 }, ArrowRight: { x: 1, y: 0 },
 }
 
-export function Home({ editor, layers }: { editor: ReturnType<typeof useRoomEditor>; layers: readonly Layer[] }) {
+const modes = [
+  ['room', 'Комната', House], ['wardrobe', 'Гардероб', Shirt],
+  ['interior', 'Интерьер', Armchair], ['photo', 'Фото', Camera],
+] as const
+type Mode = typeof modes[number][0]
+
+export function Home({ editor, layers, wardrobe, appearance }: {
+  editor: ReturnType<typeof useRoomEditor>
+  layers: readonly Layer[]
+  wardrobe: ReturnType<typeof useWardrobe>
+  appearance: readonly Layer[]
+}) {
   const scene = useRef<HTMLDivElement>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [showLayers, setShowLayers] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
-  const [viewOnly, setViewOnly] = useState(false)
+  const [mode, setMode] = useState<Mode>('room')
+  const [category, setCategory] = useState<Category>('top')
+  const editing = mode === 'interior'
   const { room, commit } = editor
   const selectedIndex = room.objects.findIndex(({ id }) => id === selectedId)
   const selected = room.objects[selectedIndex]
@@ -39,14 +55,14 @@ export function Home({ editor, layers }: { editor: ReturnType<typeof useRoomEdit
     commit((current) => editObject(current, id, point))
   }
 
-  const gesture = useRoomGesture({ scene, room, enabled: !viewOnly, select: setSelectedId, add, move })
+  const gesture = useRoomGesture({ scene, room, enabled: editing, select: setSelectedId, add, move })
   const itemGhost = gesture.preview?.kind === 'inventory' ? gesture.preview : null
   const ghostDefinition = itemGhost && findFurniture(itemGhost.itemId)
   const objectPreview = gesture.preview?.kind === 'object' ? gesture.preview.object : null
   const selection = objectPreview ?? selected
 
   function selectFromKeyboard(event: MouseEvent<HTMLDivElement>) {
-    if (viewOnly) return
+    if (!editing) return
     if (event.target === scene.current) {
       setSelectedId(null)
     } else if (event.detail === 0 && event.target instanceof Element) {
@@ -57,14 +73,13 @@ export function Home({ editor, layers }: { editor: ReturnType<typeof useRoomEdit
 
   function keyDown(event: KeyboardEvent<HTMLElement>) {
     if (event.key === 'Escape') {
-      if (viewOnly) setViewOnly(false)
-      else if (!gesture.cancel()) {
+      if (editing && !gesture.cancel()) {
         if (showLayers) setShowLayers(false)
         else setSelectedId(null)
       }
       return
     }
-    if (viewOnly || !(event.target instanceof HTMLElement) || event.target.matches('input, textarea, select')) return
+    if (!editing || !(event.target instanceof HTMLElement) || event.target.matches('input, textarea, select')) return
     const key = event.key.toLowerCase()
     if ((event.ctrlKey || event.metaKey) && (key === 'z' || key === 'y')) {
       event.preventDefault()
@@ -84,37 +99,80 @@ export function Home({ editor, layers }: { editor: ReturnType<typeof useRoomEdit
     move(id, { x: object.x + direction.x * step, y: object.y + direction.y * step })
   }
 
-  function togglePreview() {
+  function switchMode(next: Mode) {
     gesture.cancel()
-    setViewOnly(!viewOnly)
+    setShowLayers(false)
+    setSelectedId(null)
+    setMode(next)
+  }
+
+  useEffect(() => {
+    if (mode !== 'photo' && mode !== 'wardrobe') return
+    function exit(event: globalThis.KeyboardEvent) {
+      if (event.key === 'Escape' && !event.defaultPrevented) setMode('room')
+    }
+    window.addEventListener('keydown', exit)
+    return () => window.removeEventListener('keydown', exit)
+  }, [mode])
+
+  const actions: Partial<Record<FurnitureAction, () => void>> = {
+    wardrobe: () => switchMode('wardrobe'),
+    jewelry: () => {
+      setCategory('jewelry')
+      switchMode('wardrobe')
+    },
+    look: () => switchMode('photo'),
+    photo: () => switchMode('photo'),
   }
 
   return (
-    <main className={`home-layout${collapsed ? ' inventory-collapsed' : ''}${viewOnly ? ' room-preview' : ''}`}
+    <main className={`home-layout mode-${mode}${editing && collapsed ? ' inventory-collapsed' : ''}`}
       style={{ '--room-aspect': apartment.width / apartment.height } as CSSProperties}
       {...gesture.events} onKeyDown={keyDown}>
       <div className="home-stage">
+        <h1 className="visually-hidden">Мои апартаменты</h1>
+        {mode !== 'photo' && (
+          <nav className="home-modes" aria-label="Режимы апартаментов">
+            {modes.map(([id, label, Icon]) => (
+              <RoomButton key={id} aria-pressed={mode === id} onAction={() => switchMode(id)}>
+                <Icon size={17} strokeWidth={1.7} />{label}
+              </RoomButton>
+            ))}
+          </nav>
+        )}
         <div className={`room-scene${gesture.preview ? ' room-dragging' : ''}`}
           ref={scene} role="group" aria-label="Игровая область апартаментов"
           onClick={selectFromKeyboard}>
           <img className="room-background" src={apartment.background} alt="" draggable={false} />
-          {room.objects.map((object) => (
-            <RoomObjectView key={object.id} layers={layers} movable={!viewOnly}
-              object={object.id === objectPreview?.id ? objectPreview : object}
-              selected={object.id === selectedId} />
-          ))}
+          {room.objects.map((object) => {
+            const action = mode === 'room' && object.kind === 'item' && findFurniture(object.itemId)?.action
+            if (mode === 'wardrobe' && object.kind === 'avatar') return null
+            return (
+              <RoomObjectView key={object.id} layers={layers} movable={editing}
+                activate={action ? actions[action] : undefined}
+                object={object.id === objectPreview?.id ? objectPreview : object}
+                selected={object.id === selectedId} />
+            )
+          })}
+          {mode === 'wardrobe' && avatar && (
+            <RoomObjectView layers={layers} movable={false} object={{ ...avatar, visible: true }} />
+          )}
           {itemGhost?.inside && (
             <RoomObjectView layers={layers} ghost object={itemAt(itemGhost.itemId, 'drag-preview', itemGhost.point)} />
           )}
-          {!viewOnly && selection && <RoomSelection object={selection} />}
+          {editing && selection && <RoomSelection object={selection} />}
         </div>
-        {viewOnly ? (
-          <RoomButton className="home-title home-exit" onAction={togglePreview}>
-            <Minimize size={18} /> К редактированию
+        {mode === 'wardrobe' && (
+          <WardrobePanel wardrobe={wardrobe} appearance={appearance} category={category} selectCategory={setCategory}
+            left={Boolean(avatar && avatar.x > apartment.width / 2)} close={() => switchMode('room')} />
+        )}
+        {mode === 'photo' && (
+          <RoomButton className="home-exit" onAction={() => switchMode('room')}>
+            <Minimize size={16} /> В комнату
           </RoomButton>
-        ) : (
+        )}
+        {editing && (
           <>
-            <h1 className="home-title"><House size={21} strokeWidth={1.7} /> Мои апартаменты</h1>
             <div className="home-save">
               <span role="status" className={editor.saveStatus === 'error' ? 'save-error' : ''}>
                 {editor.saveStatus === 'error' ? 'Сохранение недоступно'
@@ -124,8 +182,6 @@ export function Home({ editor, layers }: { editor: ReturnType<typeof useRoomEdit
                 aria-label="Сохранить интерьер"><Check size={17} /><span>Сохранить</span></RoomButton>
             </div>
             <div className="room-rail" role="group" aria-label="Редактирование комнаты">
-              <RoomButton className="home-tool" title="Просмотр комнаты" aria-label="Просмотр комнаты"
-                onAction={togglePreview}><Maximize size={19} /></RoomButton>
               <RoomButton className="home-tool" title="Слои комнаты" aria-label="Слои комнаты"
                 aria-expanded={showLayers} aria-controls={showLayers ? 'room-layers' : undefined}
                 onAction={() => setShowLayers(!showLayers)}><Layers3 size={19} /></RoomButton>
@@ -165,7 +221,7 @@ export function Home({ editor, layers }: { editor: ReturnType<typeof useRoomEdit
           </>
         )}
       </div>
-      <div hidden={viewOnly}>
+      <div hidden={!editing}>
         <Inventory room={room} collapsed={collapsed} onToggle={() => setCollapsed(!collapsed)} onKeyboardAdd={add} />
       </div>
       {itemGhost && !itemGhost.inside && ghostDefinition && (

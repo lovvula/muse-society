@@ -5,16 +5,16 @@ import { defaultAppearance, readProgress, selectChoice, writeProgress } from './
 
 type History = { past: Appearance[]; current: Appearance; future: Appearance[] }
 
-function loadAppearance() {
+function loadAppearance(legacyAccessory?: string) {
   try {
-    return readProgress(window.localStorage)
+    return readProgress(window.localStorage, legacyAccessory)
   } catch {
     return { ...defaultAppearance }
   }
 }
 
-export function useEditor() {
-  const [history, setHistory] = useState<History>(() => ({ past: [], current: loadAppearance(), future: [] }))
+export function useEditor(legacyAccessory?: string) {
+  const [history, setHistory] = useState<History>(() => ({ past: [], current: loadAppearance(legacyAccessory), future: [] }))
   const [saved, setSaved] = useState(history.current)
   const [status, setStatus] = useState<'idle' | 'saved' | 'error'>('idle')
 

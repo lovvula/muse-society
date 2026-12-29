@@ -8,6 +8,7 @@ export const categories = [
 export type Category = typeof categories[number][0]
 export type Point = { x: number; y: number }
 export type ScaleLimits = { default: number; min: number; max: number }
+export type FurnitureAction = 'wardrobe' | 'look' | 'makeup' | 'jewelry' | 'photo' | 'tasks'
 export type Furniture = {
   id: string
   name: string
@@ -20,6 +21,7 @@ export type Furniture = {
   quantity: number
   spawn: Point
   temporary?: boolean
+  action?: FurnitureAction
 }
 
 export const furniture = entries as readonly Furniture[]

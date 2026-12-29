@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="335 266 360 351">
+  <defs>
+    <linearGradient id="silk">
+      <stop stop-color="#808080"/><stop offset=".23" stop-color="#fff"/>
+      <stop offset=".46" stop-color="#ccc"/><stop offset=".74" stop-color="#fafafa"/>
+      <stop offset="1" stop-color="#777"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#silk)" d="M470 274 Q515 383 588 272 Q665 261 679 329 Q711 408 615 428 L605 407 Q581 508 608 552 L622 593 Q510 632 404 591 L435 533 L424 422 Q341 435 342 369 Q339 276 422 277Z"/>
+  <path fill="#fff" opacity=".58" d="M468 270 L522 351 L430 313 L454 278Z M588 269 L522 351 L604 315 L601 276Z"/>
+  <path fill="none" stroke="#555" opacity=".32" stroke-width="4" d="M522 351L517 590 M380 308Q348 350 389 403 M649 301Q688 365 642 404 M428 506Q474 537 565 515 M418 555Q495 584 590 559"/>
+  <g fill="#fff" stroke="#999" stroke-width="2"><circle cx="521" cy="371" r="6"/><circle cx="521" cy="411" r="6"/><circle cx="521" cy="451" r="6"/><circle cx="521" cy="491" r="6"/><circle cx="521" cy="531" r="6"/><circle cx="521" cy="571" r="6"/></g>
+</svg>

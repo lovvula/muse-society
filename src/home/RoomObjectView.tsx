@@ -30,13 +30,14 @@ export function RoomSelection({ object }: { object: RoomObject }) {
 }
 
 export const RoomObjectView = memo(function RoomObjectView({
-  object, layers, selected = false, movable = true, ghost = false,
+  object, layers, selected = false, movable = true, ghost = false, activate,
 }: {
   object: RoomObject
   layers: readonly Layer[]
   selected?: boolean
   movable?: boolean
   ghost?: boolean
+  activate?: () => void
 }) {
   if (object.kind === 'avatar' && !object.visible) return null
   const definition = object.kind === 'item' ? findFurniture(object.itemId) : undefined
@@ -48,7 +49,8 @@ export const RoomObjectView = memo(function RoomObjectView({
   if (ghost) return <div className="room-object room-drop-ghost" style={objectStyle(object)} aria-hidden="true">{art}</div>
   return (
     <button type="button" className="room-object" style={objectStyle(object)} data-room-object={object.id}
-      aria-label={roomObjectName(object)} aria-pressed={movable ? selected : undefined} disabled={!movable}>
+      aria-label={roomObjectName(object)} aria-pressed={movable ? selected : undefined}
+      disabled={!movable && !activate} onClick={activate}>
       {art}
     </button>
   )

@@ -1,6 +1,6 @@
 import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Coins, FlaskConical, Gem, House, Scissors, Shirt, ShoppingBag } from 'lucide-react'
+import { Coins, FlaskConical, Gem, House, Scissors, ShoppingBag } from 'lucide-react'
 import { AssetLab } from './lab/AssetLab.tsx'
 import { CharacterRenderer } from './character/CharacterRenderer.tsx'
 import { characterLayers } from './character/catalog.ts'
@@ -8,6 +8,8 @@ import { cameras } from './character/model.ts'
 import { useEditor } from './character/useEditor.ts'
 import { Home } from './home/Home.tsx'
 import { useRoomEditor } from './home/useRoomEditor.ts'
+import { outfitLayers } from './wardrobe/artwork.ts'
+import { useWardrobe } from './wardrobe/useWardrobe.ts'
 import { Salon } from './salon/Salon.tsx'
 import './styles.css'
 
@@ -19,9 +21,11 @@ function currentPage(): 'lab' | 'home' | 'salon' {
 
 function App() {
   const [page, setPage] = useState(currentPage)
-  const editor = useEditor()
+  const wardrobe = useWardrobe()
+  const editor = useEditor(wardrobe.legacyAccessory)
   const roomEditor = useRoomEditor()
-  const layers = characterLayers(editor.appearance)
+  const appearanceLayers = characterLayers(editor.appearance)
+  const layers = page === 'home' ? [...appearanceLayers, ...outfitLayers(wardrobe.current)] : appearanceLayers
 
   useEffect(() => {
     function syncPage() { setPage(currentPage()) }
@@ -46,7 +50,6 @@ function App() {
         </div>
         <nav className="top-nav" aria-label="Главное меню">
           <a href="#home" aria-current={page === 'home' ? 'page' : undefined}><House size={19} /><span>Мой дом</span></a>
-          <button type="button" disabled title="В разработке"><Shirt size={19} /><span>Гардероб</span></button>
           <button type="button" disabled title="В разработке"><ShoppingBag size={19} /><span>Бутики</span></button>
           <a href="#salon" aria-current={page === 'salon' ? 'page' : undefined}>
             <Scissors size={19} /><span>Салон красоты</span>
@@ -61,8 +64,8 @@ function App() {
         </a>
       </header>
       {page === 'lab'
-        ? <AssetLab key={editor.appearance.figure} figureId={editor.appearance.figure} baseLayers={layers} />
-        : page === 'home' ? <Home editor={roomEditor} layers={layers} />
+        ? <AssetLab key={editor.appearance.figure} figureId={editor.appearance.figure} baseLayers={appearanceLayers} />
+        : page === 'home' ? <Home editor={roomEditor} layers={layers} wardrobe={wardrobe} appearance={appearanceLayers} />
           : <Salon editor={editor} layers={layers} />}
     </>
   )

@@ -1,0 +1,96 @@
+import assert from 'node:assert/strict'
+import { access } from 'node:fs/promises'
+import test from 'node:test'
+import { categories, garments, ownedItems } from '../src/wardrobe/catalog.ts'
+import { outfitLayers } from '../src/wardrobe/artwork.ts'
+import { characterLayers } from '../src/character/catalog.ts'
+import {
+  changeOutfit, initialWardrobe, readWardrobe, storageKey, toggleItem, writeWardrobe,
+} from '../src/wardrobe/model.ts'
+import { defaultAppearance, readProgress, writeProgress } from '../src/character/progress.ts'
+import { defaultRoom } from '../src/home/model.ts'
+import { readRoom, writeRoom } from '../src/home/progress.ts'
+
+test('owned samples cover each category and all registered wardrobe files exist', async () => {
+  assert.equal(new Set(garments.map(item => item.id)).size, garments.length)
+  assert.deepEqual(new Set(ownedItems.map(item => item.category)), new Set(categories))
+  for (const item of garments) {
+    assert.ok(item.layers.length)
+    for (const file of [item.thumbnail, ...item.layers.map(layer => layer.file)]) {
+      await access(new URL('../assets/wardrobe/' + file, import.meta.url))
+    }
+  }
+  assert.equal(garments.find(item => item.id === 'bag-bordeaux').layers.length, 2)
+})
+
+test('dress and separates replace each other, keeping compatible items', () => {
+  const outfit = ['midnight', 'pleats', 'pendant', 'boots', 'jacket']
+  const dress = toggleItem(outfit, 'gala')
+  assert.deepEqual(dress, ['pendant', 'boots', 'jacket', 'gala'])
+  assert.deepEqual(toggleItem(dress, 'noir'), ['pendant', 'boots', 'jacket', 'noir'])
+  assert.deepEqual(toggleItem(dress, 'tailored'), ['pendant', 'boots', 'jacket', 'tailored'])
+  assert.deepEqual(toggleItem(dress, 'aqua'), ['pendant', 'boots', 'jacket', 'aqua'])
+  assert.deepEqual(toggleItem(dress, 'gala'), ['pendant', 'boots', 'jacket'])
+})
+
+test('item restrictions work in both directions and unknown IDs cannot be worn', () => {
+  assert.deepEqual(toggleItem(['rose'], 'jacket'), ['jacket'])
+  assert.deepEqual(toggleItem(['jacket'], 'rose'), ['rose'])
+  assert.deepEqual(toggleItem(['rose'], 'unknown'), ['rose'])
+})
+
+test('reset and reapply preserve the previous outfit and the saved look', () => {
+  const look = { id: 'my-look', name: 'Вечер', outfit: ['gala', 'pendant'] }
+  const dressed = changeOutfit({ ...initialWardrobe, looks: [look] }, look.outfit)
+  const reset = changeOutfit(dressed, [])
+  assert.deepEqual(reset.previous, look.outfit)
+  assert.deepEqual(changeOutfit(reset, reset.previous), dressed)
+  assert.equal(changeOutfit(dressed, ['pendant', 'gala']), dressed)
+})
+
+test('wardrobe round-trip and look deletion are independent of room and salon saves', () => {
+  const records = new Map()
+  const storage = { getItem: key => records.get(key), setItem: (key, value) => records.set(key, value) }
+  const appearance = { ...defaultAppearance, freckles: 'defined' }
+  writeProgress(storage, appearance)
+  writeRoom(storage, defaultRoom)
+  const look = { id: 'a', name: 'Шёлк', outfit: ['rose', 'pleats'] }
+  const state = { current: ['gala'], previous: [], looks: [look] }
+  writeWardrobe(storage, state)
+  assert.deepEqual(readWardrobe(storage), state)
+  writeWardrobe(storage, { ...state, looks: [] })
+  assert.deepEqual(readWardrobe(storage), { ...state, looks: [] })
+  assert.deepEqual(readRoom(storage), defaultRoom)
+  assert.deepEqual(readProgress(storage), appearance)
+})
+
+test('invalid, obsolete, duplicated and conflicting saved entries are handled safely', () => {
+  const wardrobe = {
+    current: ['rose', 'pleats', 'gala', 'gala', 'retired', null],
+    looks: [null, { id: 'a', name: 'Вечер', outfit: ['removed', 'boots'] },
+      { id: 'a', name: 'Повтор', outfit: [] }, { id: 'b', name: ' ', outfit: [] }],
+  }
+  assert.deepEqual(readWardrobe({ getItem: key => key === storageKey && JSON.stringify({ version: 1, wardrobe }) }), {
+    current: ['gala'], previous: null, looks: [{ id: 'a', name: 'Вечер', outfit: ['boots'] }],
+  })
+  assert.deepEqual(readWardrobe({ getItem: () => 'bad data' }), initialWardrobe)
+  assert.deepEqual(readWardrobe({ getItem() { throw new Error('blocked') } }), initialWardrobe)
+})
+
+test('salon owns accessories and a saved salon choice overrides the legacy outfit', () => {
+  const outfit = ['gala', 'bow', 'pendant']
+  const old = { current: outfit, previous: ['bow'], looks: [{ id: 'a', name: 'Вечер', outfit }] }
+  const records = new Map([[storageKey, JSON.stringify({ version: 1, wardrobe: old })]])
+  const storage = { getItem: key => records.get(key), setItem: (key, value) => records.set(key, value) }
+  const migrated = readWardrobe(storage)
+  assert.deepEqual(migrated.current, ['gala', 'pendant'])
+  assert.deepEqual(migrated.previous, [])
+  assert.deepEqual(migrated.looks[0].outfit, migrated.current)
+  assert.deepEqual(outfitLayers(outfit).map(layer => layer.slot), ['dress', 'jewelry'])
+  writeWardrobe(storage, migrated)
+  const legacy = readWardrobe(storage).legacyAccessory
+  const salon = readProgress(storage, legacy)
+  assert.deepEqual(characterLayers(salon).map(layer => layer.slot), ['body', 'accessories'])
+  writeProgress(storage, defaultAppearance)
+  assert.equal(readProgress(storage, legacy).accessories, 'none')
+})

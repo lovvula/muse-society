@@ -9,7 +9,10 @@ import { exportLayout } from '../src/lab/layout.ts'
 
 test('default appearance keeps the composite body as its only layer', () => {
   assert.deepEqual(characterLayers(defaultAppearance), [bodyMaster])
-  assert.equal(slots.length, 17)
+  assert.deepEqual(slots.slice(slots.indexOf('base-clothing')), [
+    'base-clothing', 'shoes', 'bottom', 'top', 'dress', 'clothing', 'outerwear',
+    'jewelry', 'hair-front', 'bag', 'accessories',
+  ])
 })
 
 test('freckles and moles update independently and preserve the master', () => {

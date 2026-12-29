@@ -24,8 +24,13 @@ export function selectChoice(appearance: Appearance, id: GroupId, value: string)
   return normalizeAppearance({ ...appearance, [id]: value })
 }
 
-export function readProgress(storage: Pick<Storage, 'getItem'>): Appearance {
-  return normalizeAppearance(readSave(storage, storageKey, 'appearance'))
+export function readProgress(storage: Pick<Storage, 'getItem'>, legacyAccessory?: string): Appearance {
+  const data = readSave(storage, storageKey, 'appearance')
+  const appearance = normalizeAppearance(data)
+  if (legacyAccessory && (!isRecord(data) || data.accessories === undefined)) {
+    return selectChoice(appearance, 'accessories', legacyAccessory)
+  }
+  return appearance
 }
 
 export function writeProgress(storage: Pick<Storage, 'setItem'>, appearance: Appearance) {

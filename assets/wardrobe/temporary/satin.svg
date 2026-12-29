@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="399 258 230 355">
+  <defs>
+    <linearGradient id="silk">
+      <stop stop-color="#808080"/><stop offset=".23" stop-color="#fff"/>
+      <stop offset=".46" stop-color="#ccc"/><stop offset=".74" stop-color="#fafafa"/>
+      <stop offset="1" stop-color="#777"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#silk)" d="M437 277 L465 269 Q467 319 521 363 Q575 328 581 265 L605 271 L601 322 Q641 375 608 426 L592 515 Q599 548 623 582 Q547 624 403 582 L442 514 L420 410 Q395 378 436 318Z"/>
+  <path d="M423 356 Q466 399 599 341 Q521 416 423 356 M435 414Q529 444 603 394Q583 447 435 414 M446 485Q515 508 592 472L589 492Q515 522 446 485" fill="#222" opacity=".21"/>
+  <path d="M440 529Q512 561 592 524M437 542Q512 573 595 537" stroke="#fff" stroke-width="4" opacity=".57" fill="none"/>
+</svg>

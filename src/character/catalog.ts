@@ -1,4 +1,6 @@
 import { figures } from './figures.ts'
+import { accessories } from '../wardrobe/catalog.ts'
+import { itemLayers } from '../wardrobe/artwork.ts'
 import type { Frame, Layer, Slot } from './model.ts'
 
 export type Choice = {
@@ -68,6 +70,16 @@ export const hairFilters = [
 ] as const
 
 export const catalog = {
+  accessories: {
+    label: 'Аксессуары для волос', defaultId: 'none', crop: { x: 350, y: 0, width: 335, height: 335 },
+    choices: [
+      { id: 'none', label: 'Без аксессуаров', available: true },
+      ...accessories.map(item => ({
+        id: item.id, label: item.subcategory + ' «' + item.name + '»', available: true as const,
+        layers: itemLayers(item),
+      })),
+    ],
+  },
   figure: {
     label: 'Тип фигуры', defaultId: 'classic',
     choices: [{ id: 'classic', label: 'Базовая фигура', available: true }, ...future('Более плотная', 'Полная')],
