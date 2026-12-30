@@ -1,44 +1,11 @@
-import { useState } from 'react'
 import { ArrowDown, ArrowUp, BringToFront, Eye, EyeOff, FlipHorizontal2, PackageMinus, SendToBack, X } from 'lucide-react'
-import { findFurniture } from './catalog.ts'
-import { avatarScale } from './model.ts'
+import type { ReactNode } from 'react'
 import type { LayerShift, ObjectPatch, Room, RoomObject } from './model.ts'
 import { RoomButton } from './RoomButton.tsx'
 import { roomObjectName } from './RoomObjectView.tsx'
 
-function NumberControl({
-  label, value, min, max, step, commit,
-}: {
-  label: string
-  value: number
-  min: number
-  max: number
-  step: number
-  commit: (value: number) => void
-}) {
-  const [draft, setDraft] = useState<string | null>(null)
-  return (
-    <label className="room-number">
-      <span>{label}</span>
-      <input type="number" value={draft ?? value} min={min} max={max} step={step} onChange={(event) => {
-        setDraft(event.currentTarget.value)
-      }} onBlur={(event) => {
-        const next = event.currentTarget.valueAsNumber
-        if (draft !== null && Number.isFinite(next)) commit(Math.min(max, Math.max(min, next)))
-        setDraft(null)
-      }} onKeyDown={(event) => {
-        if (event.key === 'Enter') event.currentTarget.blur()
-        if (event.key === 'Escape') {
-          event.stopPropagation()
-          setDraft(null)
-        }
-      }} />
-    </label>
-  )
-}
-
 export function ObjectControls({
-  object, index, length, onChange, onShift, onRemove, onDismiss,
+  object, index, length, onChange, onShift, onRemove, onDismiss, shortcut,
 }: {
   object: RoomObject
   index: number
@@ -47,8 +14,8 @@ export function ObjectControls({
   onShift: (shift: LayerShift) => void
   onRemove: () => void
   onDismiss: () => void
+  shortcut?: ReactNode
 }) {
-  const scale = object.kind === 'avatar' ? avatarScale : findFurniture(object.itemId)?.scale ?? avatarScale
   return (
     <section className="object-controls" aria-label="Инструменты выбранного объекта">
       <header>
@@ -57,15 +24,6 @@ export function ObjectControls({
           <X size={15} />
         </RoomButton>
       </header>
-      <div className="object-values">
-        <NumberControl label="Масштаб, %" value={Math.round(object.scale * 100)}
-          min={Math.round(scale.min * 100)} max={Math.round(scale.max * 100)} step={1}
-          commit={(value) => onChange({ scale: value / 100 })} />
-        {object.kind === 'item' && (
-          <NumberControl label="Поворот, °" value={object.rotation} min={-180} max={180} step={1}
-            commit={(rotation) => onChange({ rotation })} />
-        )}
-      </div>
       <div className="object-actions" role="group" aria-label="Порядок слоёв и действия с объектом">
         <RoomButton className="home-tool" title="На задний план" aria-label="На задний план"
           disabled={index === 0} onAction={() => onShift('back')}><SendToBack size={17} /></RoomButton>
@@ -85,6 +43,7 @@ export function ObjectControls({
               onAction={onRemove}><PackageMinus size={17} /></RoomButton>
           </>
         )}
+        {shortcut}
       </div>
     </section>
   )

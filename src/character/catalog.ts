@@ -1,6 +1,8 @@
-import { figures } from './figures.ts'
+import { hairstyleLayers } from './artwork.ts'
+import { classicHasModularBase, classicLegacyHair, figures } from './figures.ts'
 import { accessories } from '../wardrobe/catalog.ts'
-import { itemLayers } from '../wardrobe/artwork.ts'
+import { itemLayers, outfitLayers } from '../wardrobe/artwork.ts'
+import type { Outfit } from '../wardrobe/model.ts'
 import type { Frame, Layer, Slot } from './model.ts'
 
 export type Choice = {
@@ -69,6 +71,19 @@ export const hairFilters = [
   ['all', 'Все'], ['long', 'Длинные'], ['medium', 'Средние'], ['short', 'Короткие'], ['up', 'Собранные'],
 ] as const
 
+const hairChoices = [
+  { id: 'original', label: 'Исходные волны', group: 'long' },
+  { id: 'long-straight', label: 'Длинные прямые', group: 'long' },
+  { id: 'medium-waves', label: 'Мягкие волны', group: 'medium' },
+  { id: 'short-bob', label: 'Короткое каре', group: 'short' },
+  { id: 'up-bun', label: 'Высокий пучок', group: 'up' },
+  { id: 'up-pony', label: 'Хвост', group: 'up' },
+].map((choice): Choice => {
+  const layers = classicHasModularBase ? hairstyleLayers('classic', choice.id, choice.label)
+    : choice.id === 'original' ? [classicLegacyHair] : []
+  return layers.length ? { ...choice, available: true, figures: ['classic'], layers } : choice
+})
+
 export const catalog = {
   accessories: {
     label: 'Аксессуары для волос', defaultId: 'none', crop: { x: 350, y: 0, width: 335, height: 335 },
@@ -132,14 +147,7 @@ export const catalog = {
   },
   hair: {
     label: 'Каталог причесок', defaultId: 'original', crop: { x: 335, y: 11, width: 344, height: 486 },
-    choices: [
-      { id: 'original', label: 'Исходные волны', available: true, group: 'long' },
-      { id: 'long-straight', label: 'Длинные прямые', group: 'long' },
-      { id: 'medium-waves', label: 'Мягкие волны', group: 'medium' },
-      { id: 'short-bob', label: 'Короткое каре', group: 'short' },
-      { id: 'up-bun', label: 'Высокий пучок', group: 'up' },
-      { id: 'up-pony', label: 'Хвост', group: 'up' },
-    ],
+    choices: hairChoices,
   },
   hairColor: {
     label: 'Цвет волос', defaultId: 'original',
@@ -164,7 +172,7 @@ export function choiceAvailable(group: GroupId, choice: Choice, figureId: string
   return !choice.figures || choice.figures.includes(figureId)
 }
 
-export function characterLayers(appearance: Appearance): Layer[] {
+export function characterLayers(appearance: Appearance, outfit: Outfit = []): Layer[] {
   const figure = figures.find(({ id }) => id === appearance.figure) ?? figures[0]
   let layers = [...figure.layers]
   for (const id of groupIds) {
@@ -173,5 +181,5 @@ export function characterLayers(appearance: Appearance): Layer[] {
     if (choice.replaces) layers = layers.filter((layer) => !choice.replaces?.includes(layer.slot))
     if (choice.layers) layers.push(...choice.layers)
   }
-  return layers
+  return [...layers, ...outfitLayers(outfit)]
 }

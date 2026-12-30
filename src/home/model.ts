@@ -12,7 +12,14 @@ export const apartment = {
 export const avatarId = 'avatar'
 export const avatarFrame = cameras.full
 export const avatarDimensions = { width: 268, height: 268 * avatarFrame.height / avatarFrame.width }
-export const avatarScale = { default: 1, min: 0.55, max: 1.45 }
+export const avatarScale = { default: 1, min: 0.55, max: 5 }
+export const roomPositionInset = 12
+export const avatarMaxTop = apartment.height * 0.3
+const waistScale = 4.65
+export const avatarWaistView = {
+  scale: waistScale,
+  y: 36 + avatarDimensions.height * waistScale / 2,
+}
 
 type Positioned = Point & { id: string; scale: number }
 export type Avatar = Positioned & { kind: 'avatar'; id: typeof avatarId; visible: boolean }
@@ -21,6 +28,11 @@ export type RoomObject = Avatar | Item
 export type Room = { objects: readonly RoomObject[] }
 export type ObjectPatch = Partial<Point & { scale: number; rotation: number; flipped: boolean; visible: boolean }>
 export type LayerShift = 'back' | 'backward' | 'forward' | 'front'
+
+const fallbackItemScale = { min: 0.55, max: 1.45 }
+export function objectScaleLimits(object: RoomObject) {
+  return object.kind === 'avatar' ? avatarScale : findFurniture(object.itemId)?.scale ?? fallbackItemScale
+}
 
 export const defaultAvatar: Avatar = { kind: 'avatar', id: avatarId, x: 372, y: 584, scale: 1, visible: true }
 export const defaultRoom: Room = { objects: [defaultAvatar] }
@@ -40,10 +52,13 @@ function limit(value: number | undefined, previous: number, min: number, max: nu
 }
 
 export function patchObject<T extends RoomObject>(object: T, patch: ObjectPatch): T {
-  const bounds = object.kind === 'avatar' ? avatarScale : findFurniture(object.itemId)?.scale ?? avatarScale
-  const x = limit(patch.x, object.x, 12, apartment.width - 12, 10)
-  const y = limit(patch.y, object.y, 12, apartment.height - 12, 10)
+  const bounds = objectScaleLimits(object)
+  const x = limit(patch.x, object.x, roomPositionInset, apartment.width - roomPositionInset, 10)
   const scale = limit(patch.scale, object.scale, bounds.min, bounds.max, 100)
+  const regularMaxY = apartment.height - roomPositionInset
+  const maxY = object.kind === 'avatar'
+    ? Math.max(regularMaxY, Math.floor((avatarMaxTop + avatarDimensions.height * scale / 2) * 10) / 10) : regularMaxY
+  const y = limit(patch.y ?? (scale !== object.scale ? object.y : undefined), object.y, roomPositionInset, maxY, 10)
 
   if (object.kind === 'avatar') {
     const visible = patch.visible ?? object.visible
@@ -91,6 +106,15 @@ export function editObject(room: Room, id: string, patch: ObjectPatch): Room {
 
 export function removeItem(room: Room, id: string): Room {
   const objects = room.objects.filter((object) => object.kind === 'avatar' || object.id !== id)
+  return objects.length === room.objects.length ? room : { objects }
+}
+
+export function isFurnishing(object: RoomObject) {
+  return object.kind === 'item' && findFurniture(object.itemId)?.category !== 'finishes'
+}
+
+export function returnAllFurnishings(room: Room): Room {
+  const objects = room.objects.filter((object) => !isFurnishing(object))
   return objects.length === room.objects.length ? room : { objects }
 }
 

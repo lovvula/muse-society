@@ -1,26 +1,39 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { characterLayers } from '../src/character/catalog.ts'
-import { bodyMaster } from '../src/character/figures.ts'
-import { canvas, orderLayers, rasterLayer, slots } from '../src/character/model.ts'
+import { bodyMaster, classicLegacyHair } from '../src/character/figures.ts'
+import { canvas, orderLayers, rasterLayer } from '../src/character/model.ts'
 import { defaultAppearance, readProgress, selectChoice, storageKey, writeProgress } from '../src/character/progress.ts'
 import { bodyLandmarks } from '../src/character/registration.ts'
 import { exportLayout } from '../src/lab/layout.ts'
 
-test('default appearance keeps the composite body as its only layer', () => {
-  assert.deepEqual(characterLayers(defaultAppearance), [bodyMaster])
-  assert.deepEqual(slots.slice(slots.indexOf('base-clothing')), [
-    'base-clothing', 'shoes', 'bottom', 'top', 'dress', 'clothing', 'outerwear',
-    'jewelry', 'hair-front', 'bag', 'accessories',
+test('default appearance paints the front lock over independently rendered wardrobe items', () => {
+  assert.deepEqual(characterLayers(defaultAppearance), [bodyMaster, classicLegacyHair])
+  assert.equal(classicLegacyHair.art, bodyMaster.art)
+  assert.ok(classicLegacyHair.clip)
+  assert.ok(bodyMaster.clip.endsWith(classicLegacyHair.clip))
+  const dressed = orderLayers(characterLayers(defaultAppearance, ['pendant', 'boots', 'jacket', 'aqua', 'bag-bordeaux']))
+  assert.deepEqual(dressed.map(({ slot }) => slot), [
+    'behind-body', 'body', 'shoes', 'top', 'outerwear', 'jewelry', 'bag', 'hair-front',
   ])
+  assert.equal(dressed.at(-1), classicLegacyHair)
+})
+
+test('split hair, body, makeup, underwear, clothing and accessories share a stack', () => {
+  const stack = [
+    'hair-back', 'behind-body', 'body', 'head', 'face', 'makeup', 'shoes', 'base-clothing',
+    'bottom', 'top', 'dress', 'clothing', 'outerwear', 'jewelry', 'bag', 'accessories', 'hair-front', 'above-hair',
+  ].map((slot) => rasterLayer(slot, slot, slot, '', slot + '.png', canvas))
+  assert.deepEqual(orderLayers(stack.toReversed()), stack)
 })
 
 test('freckles and moles update independently and preserve the master', () => {
   const withFreckles = selectChoice(defaultAppearance, 'freckles', 'light')
   const customized = selectChoice(withFreckles, 'moles', 'one')
   const withoutFreckles = selectChoice(customized, 'freckles', 'none')
-  assert.deepEqual(characterLayers(customized).map(({ id }) => id), ['body-master', 'freckles-light', 'moles-one'])
-  assert.deepEqual(characterLayers(withoutFreckles).map(({ id }) => id), ['body-master', 'moles-one'])
+  assert.deepEqual(characterLayers(customized).map(({ id }) => id),
+    ['body-master', 'freckles-light', 'moles-one', 'hair-original-front'])
+  assert.deepEqual(characterLayers(withoutFreckles).map(({ id }) => id), ['body-master', 'moles-one', 'hair-original-front'])
   assert.equal(characterLayers(customized)[0], bodyMaster)
   assert.equal(selectChoice(customized, 'skin', 'pending-1'), customized)
 })

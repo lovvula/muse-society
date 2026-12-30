@@ -14,8 +14,8 @@ export function artwork(file: string) {
 }
 
 export function itemLayers(item: Garment): Layer[] {
-  return item.layers.map(({ file, frame, scale, order, tint }, index) => ({
-    ...rasterLayer('wear-' + item.id + '-' + index, item.name, item.slot, artwork(file),
+  return item.layers.map(({ file, frame, scale, slot, order, tint }, index) => ({
+    ...rasterLayer('wear-' + item.id + '-' + index, item.name, slot ?? item.slot, artwork(file),
       'assets/wardrobe/' + file, frame ?? canvas),
     scale: scale ?? 1, order, tint,
   }))

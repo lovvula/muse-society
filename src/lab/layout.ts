@@ -15,6 +15,7 @@ export function exportLayout(figureId: string, landmarks: readonly Landmark[], l
       opacity: layer.opacity, visible: layer.visible,
       source: layer.art.kind === 'raster' ? { file: layer.art.file } : layer.art,
       ...(layer.tint && { tint: layer.tint }),
+      ...(layer.clip && { clip: layer.clip }),
       ...(layer.mask && {
         mask: {
           file: layer.mask.file, x: layer.mask.x, y: layer.mask.y,

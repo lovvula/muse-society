@@ -74,14 +74,16 @@ svg { flex-shrink: 0; }
 
 .salon-layout, .lab-layout { max-width: 1720px; margin: 0 auto; padding: 18px clamp(15px, 2.1vw, 34px) 25px; }
 .salon-layout {
+  --salon-stage-height: clamp(600px, calc(100svh - 121px), 810px);
   display: grid; grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr);
   gap: clamp(13px, 1.35vw, 23px); align-items: stretch;
 }
 .salon-stage, .salon-panel {
-  min-width: 0; min-height: clamp(600px, calc(100svh - 121px), 810px);
+  min-width: 0; min-height: var(--salon-stage-height);
   border-radius: 21px; box-shadow: var(--lift);
 }
 .salon-stage {
+  height: var(--salon-stage-height);
   isolation: isolate; position: relative; overflow: hidden; background: #d7bcad;
   border: 1px solid #fff4eb8f;
 }
@@ -136,6 +138,11 @@ svg { flex-shrink: 0; }
 .panel-title h1 { margin: 0; font: italic 43px/1.05 var(--serif); letter-spacing: -.042em; }
 .panel-title p { margin: 7px 0 0; color: var(--muted); font-size: 13px; }
 .panel-content { margin: 24px 0 14px; }
+html:has(.salon-layout) { scrollbar-gutter: stable; }
+.salon-appearance .salon-panel { height: var(--salon-stage-height); }
+.salon-appearance .panel-content { display: flex; flex-direction: column; min-height: 0; }
+.salon-appearance :is(.panel-title, .face-tabs, .panel-footer) { flex-shrink: 0; }
+.appearance-choices { overflow-y: auto; overscroll-behavior-y: contain; }
 .choice-group { min-width: 0; border: 0; border-bottom: 1px solid var(--line); padding: 0 0 16px; margin: 0 0 17px; }
 .choice-group:last-of-type { margin-bottom: 12px; }
 .choice-group legend { padding: 0; margin-bottom: 10px; font: 600 15px/1.2 var(--serif); }
@@ -258,8 +265,9 @@ svg { flex-shrink: 0; }
   .top-nav :is(button, a) { padding: 7px 12px; flex: 1; }
   .top-nav button svg, .top-nav a svg { width: 16px; height: 16px; }
   .salon-layout { grid-template-columns: minmax(0, 1fr); max-width: 660px; gap: 12px; }
-  .salon-stage { min-height: clamp(380px, 75vw, 570px); }
+  .salon-stage { --salon-stage-height: clamp(380px, 75vw, 570px); }
   .salon-panel { min-height: 0; }
+  .salon-appearance .salon-panel { height: auto; max-height: clamp(380px, 75svh, 570px); }
   .lab-workspace { grid-template-columns: minmax(0, 1fr); }
 }
 

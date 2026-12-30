@@ -19,15 +19,16 @@ function tintMatrix(hex: string) {
 
 function RenderLayer({ layer }: { layer: Layer }) {
   const id = useId()
-  const { art, mask, tint } = layer
+  const { art, clip, mask, tint } = layer
   return (
     <g
       data-layer={layer.id}
       transform={`translate(${layer.x} ${layer.y}) scale(${layer.scale})`}
       opacity={layer.opacity}
     >
-      {(mask || tint) && (
+      {(clip || mask || tint) && (
         <defs>
+          {clip && <clipPath id={`${id}-clip`}><path d={clip} clipRule="evenodd" /></clipPath>}
           {mask && (
             <mask
               id={`${id}-mask`}
@@ -44,7 +45,8 @@ function RenderLayer({ layer }: { layer: Layer }) {
           )}
         </defs>
       )}
-      <g mask={mask ? `url(#${id}-mask)` : undefined} filter={tint ? `url(#${id}-tint)` : undefined}>
+      <g clipPath={clip ? `url(#${id}-clip)` : undefined}
+        mask={mask ? `url(#${id}-mask)` : undefined} filter={tint ? `url(#${id}-tint)` : undefined}>
         {art.kind === 'raster'
           ? <image href={art.src} width={layer.width} height={layer.height} />
           : art.dots.map((dot, index) => (

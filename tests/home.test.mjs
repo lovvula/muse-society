@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import test from 'node:test'
-import { addItem, apartment, avatarId, defaultAvatar, defaultRoom, editObject, insideRoom,
-  inventoryCounts, patchObject, removeItem, roomPoint, shiftLayer } from '../src/home/model.ts'
+import { addItem, apartment, avatarDimensions, avatarId, avatarScale, avatarWaistView, defaultAvatar, defaultRoom, editObject, insideRoom,
+  inventoryCounts, patchObject, removeItem, returnAllFurnishings, roomPoint, shiftLayer } from '../src/home/model.ts'
 import { categories, filterFurniture, findFurniture, furniture } from '../src/home/catalog.ts'
 import { initialHistory, updateHistory } from '../src/home/history.ts'
 import { readRoom, roomStorageKey, writeRoom } from '../src/home/progress.ts'
+import { corners, flipAcrossSide, handlePoint, resizeFromCorner, rotate, scenePoint } from '../src/home/roomGeometry.ts'
 import { defaultAppearance, readProgress, storageKey, writeProgress } from '../src/character/progress.ts'
 
 function memoryStorage() {
@@ -21,7 +22,8 @@ test('furniture catalog uses unique IDs, working local art and valid placement s
     for (const file of [item.asset, item.thumbnail]) {
       assert.ok(existsSync(new URL(`../assets/furniture/${file}`, import.meta.url)), file)
     }
-    assert.ok(item.width > 0 && item.height > 0 && item.quantity >= 1 && Number.isInteger(item.quantity))
+    assert.ok(item.width > 0 && item.height > 0)
+    assert.equal(item.quantity, 1, item.id)
     assert.ok(item.scale.min > 0 && item.scale.min <= item.scale.default && item.scale.default <= item.scale.max)
     assert.ok(insideRoom(item.spawn))
   }
@@ -30,7 +32,7 @@ test('furniture catalog uses unique IDs, working local art and valid placement s
   assert.ok(existsSync(new URL(apartment.background)))
 })
 
-test('each furniture instance has its own ID and cannot exceed its inventory', () => {
+test('a placed item cannot be added twice, but can be placed again after returning it', () => {
   const item = findFurniture('velvet-sofa')
   const room = addItem(defaultRoom, item.id, 'first')
   assert.deepEqual(room.objects[1], {
@@ -38,14 +40,37 @@ test('each furniture instance has its own ID and cannot exceed its inventory', (
     scale: item.scale.default, rotation: 0, flipped: false,
   })
   assert.equal(addItem(room, item.id, 'first'), room)
-  let filled = room
-  for (let index = 1; index < item.quantity; index++) filled = addItem(filled, item.id, `id-${index}`)
-  assert.equal(addItem(filled, item.id, 'extra'), filled)
-  assert.equal(inventoryCounts(filled).get(item.id), item.quantity)
-  const restored = removeItem(filled, 'first')
-  assert.equal(inventoryCounts(restored).get(item.id), item.quantity - 1)
+  assert.equal(addItem(room, 'shell-chair', 'first'), room)
+  assert.equal(addItem(room, item.id, 'extra'), room)
+  assert.equal(addItem(room, item.id, 'dragged', { x: 700, y: 450 }), room)
+  assert.equal(inventoryCounts(room).get(item.id), 1)
+  const restored = removeItem(room, 'first')
+  assert.equal(inventoryCounts(restored).has(item.id), false)
   assert.notEqual(addItem(restored, item.id, 'extra'), restored)
   assert.equal(removeItem(restored, avatarId), restored)
+})
+
+test('returning all furnishings preserves the avatar, saves and can be undone in one step', () => {
+  const storage = memoryStorage()
+  const empty = editObject(defaultRoom, avatarId, { x: 1050, y: 623, scale: 0.87, visible: false })
+  let room = empty
+  for (const item of furniture) {
+    if (item.category !== 'finishes') room = addItem(room, item.id, item.id)
+  }
+  room = editObject(room, 'shell-chair', { x: 752, rotation: 17, flipped: true })
+  room = shiftLayer(room, avatarId, 'forward')
+  const collect = { type: 'commit', update: returnAllFurnishings }
+  const cleared = updateHistory(initialHistory(room), collect)
+  assert.deepEqual(cleared.current, empty)
+  assert.equal(inventoryCounts(cleared.current).size, 0)
+  assert.equal(updateHistory(cleared, collect), cleared)
+  writeRoom(storage, cleared.current)
+  assert.deepEqual(readRoom(storage), empty)
+
+  const undone = updateHistory(cleared, { type: 'undo' })
+  assert.equal(undone.current, room)
+  assert.equal(undone.past.length, 0)
+  assert.equal(updateHistory(undone, { type: 'redo' }).current, cleared.current)
 })
 
 test('room coordinates survive responsive resizing and objects keep a recoverable center', () => {
@@ -117,15 +142,80 @@ test('room autosave format round-trips separately from existing salon progress',
   assert.deepEqual(readProgress(storage), appearance)
 
   const [item] = raw.layout.objects
-  raw.layout.objects = [item, item, { ...item, id: 'retired', itemId: 'unlisted' }, ...Array.from(
-    { length: 10 }, (_, index) => ({ ...item, id: `legacy-${index}`, x: 10000 }),
-  )]
+  raw.layout.objects.push({ ...item, id: 'legacy-copy', x: 10000 })
+  storage.setItem(roomStorageKey, JSON.stringify(raw))
+  assert.deepEqual(readRoom(storage), room)
+
+  raw.layout.objects = [
+    item, { ...item, itemId: 'shell-chair' }, { ...item, id: 'retired', itemId: 'unlisted' },
+    { ...item, id: 'chair', itemId: 'shell-chair', x: 10000 },
+  ]
   storage.setItem(roomStorageKey, JSON.stringify(raw))
   const restored = readRoom(storage)
-  assert.equal(restored.objects[0].id, avatarId)
-  assert.equal(inventoryCounts(restored).get('marble-table'), findFurniture('marble-table').quantity)
-  assert.ok(restored.objects.slice(2).every(({ x }) => x === apartment.width - 12))
+  assert.deepEqual(restored.objects.map(({ id }) => id), [avatarId, 'table', 'chair'])
+  assert.equal(restored.objects[2].x, apartment.width - 12)
   storage.setItem(roomStorageKey, 'corrupted input')
   assert.deepEqual(readRoom(storage), defaultRoom)
   assert.deepEqual(readProgress(storage), appearance)
+})
+
+test('all four corners resize rotated furniture around the opposite visible corner', () => {
+  const room = addItem(defaultRoom, 'rose-vase', 'vase')
+  const item = patchObject(room.objects[1], { rotation: 37, flipped: true })
+  const bounds = { left: -77, top: -99, right: 51, bottom: 97 }
+  for (const [index, corner] of corners.entries()) {
+    const anchor = handlePoint(bounds, corners[(index + 2) % 4])
+    const moving = handlePoint(bounds, corner)
+    const delta = rotate({ x: (moving.x - anchor.x) * 0.3, y: (moving.y - anchor.y) * 0.3 }, item.rotation)
+    const resized = resizeFromCorner(item, bounds, corner, delta)
+    assert.equal(resized.scale, 0.97, corner)
+    const before = scenePoint(item, anchor)
+    const after = scenePoint(resized, anchor)
+    assert.ok(Math.hypot(before.x - after.x, before.y - after.y) < 0.08, corner)
+    assert.equal(resized.flipped, true)
+  }
+  assert.equal(resizeFromCorner(item, bounds, 'se', { x: 4000, y: 4000 }).scale, 1.25)
+  const edge = patchObject(item, { x: 12, rotation: 0 })
+  assert.equal(resizeFromCorner(edge, bounds, 'nw', { x: -800, y: -800 }), edge)
+  assert.equal(resizeFromCorner(item, bounds, 'se', { x: -4000, y: -4000 }).scale, 0.28)
+})
+
+test('both reflection handles retain the previous state within the crossing margin', () => {
+  const room = addItem(defaultRoom, 'rose-vase', 'vase')
+  const item = patchObject(room.objects[1], { rotation: 32, flipped: true })
+  const bounds = { left: -77, top: -99, right: 51, bottom: 97 }
+  const width = (bounds.right - bounds.left) * item.scale
+  for (const [side, direction] of [['w', 1], ['e', -1]]) {
+    const drag = (distance) => rotate({ x: distance * direction, y: 11 }, item.rotation)
+    assert.equal(flipAcrossSide(item, bounds, side, drag(width + 2), 5, false), false)
+    assert.equal(flipAcrossSide(item, bounds, side, drag(width + 6), 5, false), true)
+    assert.equal(flipAcrossSide(item, bounds, side, drag(width - 2), 5, true), true)
+    assert.equal(flipAcrossSide(item, bounds, side, drag(width - 6), 5, true), false)
+  }
+})
+
+test('avatar corner resizing keeps the opposite corner fixed and respects avatar scale limits', () => {
+  const { width, height } = avatarDimensions
+  const bounds = { left: -width / 2, right: width / 2, top: -height / 2, bottom: height / 2 }
+  const fixed = handlePoint(bounds, 'nw')
+  const avatar = patchObject(defaultAvatar, { y: 300 })
+  const start = scenePoint(avatar, fixed)
+  for (const [factor, scale] of [[4, avatarScale.max], [-4, avatarScale.min]]) {
+    const result = resizeFromCorner(avatar, bounds, 'se', { x: width * factor, y: height * factor })
+    assert.equal(result.scale, scale)
+    const end = scenePoint(result, fixed)
+    assert.ok(Math.hypot(start.x - end.x, start.y - end.y) < 0.08)
+  }
+})
+
+test('the waist-up avatar framing crops at the room edge and survives saving and zooming out', () => {
+  const room = editObject(defaultRoom, avatarId, avatarWaistView)
+  const avatar = room.objects[0]
+  assert.ok(avatar.y > apartment.height)
+  assert.ok(Math.abs(avatar.y - avatarDimensions.height * avatar.scale / 2 - 36) < 0.1)
+  const storage = memoryStorage()
+  writeRoom(storage, room)
+  assert.deepEqual(readRoom(storage), room)
+  const zoomedOut = editObject(room, avatarId, { scale: 1 }).objects[0]
+  assert.ok(zoomedOut.y < apartment.height)
 })

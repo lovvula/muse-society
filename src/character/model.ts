@@ -1,7 +1,7 @@
 export const slots = [
-  'hair-back', 'body', 'head', 'face', 'nose', 'lips', 'eyes', 'iris', 'brows',
-  'lashes', 'freckles', 'moles', 'base-clothing', 'shoes', 'bottom', 'top',
-  'dress', 'clothing', 'outerwear', 'jewelry', 'hair-front', 'bag', 'accessories',
+  'hair-back', 'behind-body', 'body', 'head', 'face', 'nose', 'lips', 'eyes', 'iris', 'brows',
+  'lashes', 'freckles', 'moles', 'makeup', 'shoes', 'base-clothing', 'bottom', 'top',
+  'dress', 'clothing', 'outerwear', 'jewelry', 'bag', 'accessories', 'hair-front', 'above-hair',
 ] as const
 
 export type Slot = typeof slots[number]
@@ -32,6 +32,7 @@ export type Layer = Frame & {
   visible: boolean
   order?: number
   tint?: string
+  clip?: string
   mask?: Frame & { src: string; file: string }
 }
 
@@ -42,12 +43,13 @@ export type Figure = {
 }
 
 export const slotLabels: Record<Slot, string> = {
-  'hair-back': 'Волосы сзади', body: 'Тело', head: 'Голова', face: 'Форма лица',
+  'hair-back': 'Волосы сзади', 'behind-body': 'За телом', body: 'Тело', head: 'Голова', face: 'Форма лица',
   nose: 'Нос', lips: 'Губы', eyes: 'Глаза', iris: 'Радужка', brows: 'Брови',
-  lashes: 'Ресницы', freckles: 'Веснушки', moles: 'Родинки',
-  'base-clothing': 'Базовая одежда', clothing: 'Одежда', shoes: 'Обувь',
+  lashes: 'Ресницы', freckles: 'Веснушки', moles: 'Родинки', makeup: 'Макияж',
+  'base-clothing': 'Нижнее бельё и базовый комплект', clothing: 'Одежда', shoes: 'Обувь',
   bottom: 'Брюки и юбки', top: 'Топы', dress: 'Платья', outerwear: 'Верхняя одежда',
   jewelry: 'Украшения', bag: 'Сумки', accessories: 'Аксессуары', 'hair-front': 'Волосы спереди',
+  'above-hair': 'Поверх волос',
 }
 
 export function layerOrder(layer: Layer) {

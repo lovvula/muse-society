@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Bookmark, Check, RotateCcw, Trash2, Undo2, X } from 'lucide-react'
 import { CharacterRenderer } from '../character/CharacterRenderer.tsx'
+import { characterLayers } from '../character/catalog.ts'
+import type { Appearance } from '../character/catalog.ts'
 import { cameras, rasterLayer, slotLabels } from '../character/model.ts'
-import type { Layer } from '../character/model.ts'
-import { artwork, outfitLayers } from './artwork.ts'
+import { artwork } from './artwork.ts'
 import { categories, ownedItems } from './catalog.ts'
 import type { Category, Garment } from './catalog.ts'
 import { maxNameLength, sameOutfit, toggleItem } from './model.ts'
@@ -12,7 +13,7 @@ import './wardrobe.css'
 
 type Props = {
   wardrobe: ReturnType<typeof useWardrobe>
-  appearance: readonly Layer[]
+  appearance: Appearance
   category: Category
   selectCategory: (category: Category) => void
   close: () => void
@@ -51,7 +52,7 @@ export function WardrobePanel({ wardrobe, appearance, category, selectCategory, 
               <div className="look" key={look.id}>
                 <button aria-label={'Примерить образ «' + look.name + '»'} aria-pressed={sameOutfit(current, look.outfit)}
                   onClick={() => wear(look.outfit)}>
-                  <CharacterRenderer frame={cameras.full} layers={[...appearance, ...outfitLayers(look.outfit)]} />
+                  <CharacterRenderer frame={cameras.full} layers={characterLayers(appearance, look.outfit)} />
                   <span>{look.name}</span>
                   {sameOutfit(current, look.outfit) && <Check size={16} />}
                 </button>

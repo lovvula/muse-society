@@ -4,6 +4,7 @@ import test from 'node:test'
 import { categories, garments, ownedItems } from '../src/wardrobe/catalog.ts'
 import { outfitLayers } from '../src/wardrobe/artwork.ts'
 import { characterLayers } from '../src/character/catalog.ts'
+import { orderLayers } from '../src/character/model.ts'
 import {
   changeOutfit, initialWardrobe, readWardrobe, storageKey, toggleItem, writeWardrobe,
 } from '../src/wardrobe/model.ts'
@@ -37,6 +38,20 @@ test('item restrictions work in both directions and unknown IDs cannot be worn',
   assert.deepEqual(toggleItem(['rose'], 'jacket'), ['jacket'])
   assert.deepEqual(toggleItem(['jacket'], 'rose'), ['rose'])
   assert.deepEqual(toggleItem(['rose'], 'unknown'), ['rose'])
+})
+
+test('shoes survive in the current outfit and saved looks and can be removed independently', () => {
+  const data = new Map()
+  const storage = { getItem: key => data.get(key), setItem: (key, value) => data.set(key, value) }
+  const outfit = toggleItem(['aqua'], 'boots')
+  const look = { id: 'boots-look', name: 'Лагуна', outfit }
+  writeWardrobe(storage, { current: outfit, previous: null, looks: [look] })
+  const restored = readWardrobe(storage)
+  assert.deepEqual(restored.current, ['aqua', 'boots'])
+  assert.deepEqual(restored.looks, [look])
+  const barefoot = toggleItem(restored.current, 'boots')
+  assert.deepEqual(barefoot, ['aqua'])
+  assert.equal(characterLayers(defaultAppearance, barefoot).some(layer => layer.slot === 'shoes'), false)
 })
 
 test('reset and reapply preserve the previous outfit and the saved look', () => {
@@ -90,7 +105,8 @@ test('salon owns accessories and a saved salon choice overrides the legacy outfi
   writeWardrobe(storage, migrated)
   const legacy = readWardrobe(storage).legacyAccessory
   const salon = readProgress(storage, legacy)
-  assert.deepEqual(characterLayers(salon).map(layer => layer.slot), ['body', 'accessories'])
+  assert.deepEqual(orderLayers(characterLayers(salon, migrated.current)).map(layer => layer.slot),
+    ['body', 'dress', 'jewelry', 'hair-front', 'above-hair'])
   writeProgress(storage, defaultAppearance)
   assert.equal(readProgress(storage, legacy).accessories, 'none')
 })

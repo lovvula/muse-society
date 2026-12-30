@@ -8,7 +8,6 @@ import { cameras } from './character/model.ts'
 import { useEditor } from './character/useEditor.ts'
 import { Home } from './home/Home.tsx'
 import { useRoomEditor } from './home/useRoomEditor.ts'
-import { outfitLayers } from './wardrobe/artwork.ts'
 import { useWardrobe } from './wardrobe/useWardrobe.ts'
 import { Salon } from './salon/Salon.tsx'
 import './styles.css'
@@ -24,8 +23,7 @@ function App() {
   const wardrobe = useWardrobe()
   const editor = useEditor(wardrobe.legacyAccessory)
   const roomEditor = useRoomEditor()
-  const appearanceLayers = characterLayers(editor.appearance)
-  const layers = page === 'home' ? [...appearanceLayers, ...outfitLayers(wardrobe.current)] : appearanceLayers
+  const layers = characterLayers(editor.appearance, wardrobe.current)
 
   useEffect(() => {
     function syncPage() { setPage(currentPage()) }
@@ -50,10 +48,10 @@ function App() {
         </div>
         <nav className="top-nav" aria-label="Главное меню">
           <a href="#home" aria-current={page === 'home' ? 'page' : undefined}><House size={19} /><span>Мой дом</span></a>
-          <button type="button" disabled title="В разработке"><ShoppingBag size={19} /><span>Бутики</span></button>
           <a href="#salon" aria-current={page === 'salon' ? 'page' : undefined}>
             <Scissors size={19} /><span>Салон красоты</span>
           </a>
+          <button type="button" disabled title="В разработке"><ShoppingBag size={19} /><span>Бутики</span></button>
         </nav>
         <div className="balances" aria-label="Баланс">
           <span className="balance"><span className="coin-symbol"><Coins size={15} /></span>2000 Coins</span>
@@ -64,9 +62,10 @@ function App() {
         </a>
       </header>
       {page === 'lab'
-        ? <AssetLab key={editor.appearance.figure} figureId={editor.appearance.figure} baseLayers={appearanceLayers} />
-        : page === 'home' ? <Home editor={roomEditor} layers={layers} wardrobe={wardrobe} appearance={appearanceLayers} />
-          : <Salon editor={editor} layers={layers} />}
+        ? <AssetLab key={editor.appearance.figure} figureId={editor.appearance.figure}
+            baseLayers={characterLayers(editor.appearance)} />
+        : page === 'home' ? <Home editor={roomEditor} layers={layers} wardrobe={wardrobe} appearance={editor.appearance} />
+          : <Salon editor={editor} layers={layers} outfit={wardrobe.current} />}
     </>
   )
 }
