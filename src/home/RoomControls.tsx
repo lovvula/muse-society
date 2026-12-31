@@ -1,5 +1,6 @@
-import { ArrowDown, ArrowUp, BringToFront, Eye, EyeOff, FlipHorizontal2, PackageMinus, SendToBack, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, BringToFront, Eye, EyeOff, FlipHorizontal2, Lightbulb, PackageMinus, SendToBack, X } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { findFurniture } from './catalog.ts'
 import type { LayerShift, ObjectPatch, Room, RoomObject } from './model.ts'
 import { RoomButton } from './RoomButton.tsx'
 import { roomObjectName } from './RoomObjectView.tsx'
@@ -39,6 +40,13 @@ export function ObjectControls({
               aria-label="Отразить горизонтально" onAction={() => onChange({ flipped: !object.flipped })}>
               <FlipHorizontal2 size={17} />
             </RoomButton>
+            {findFurniture(object.itemId)?.unlitAsset && (
+              <RoomButton className="home-tool" aria-label="Гирлянда" aria-pressed={object.lightsOn !== false}
+                title={object.lightsOn === false ? 'Включить гирлянду' : 'Выключить гирлянду'}
+                onAction={() => onChange({ lightsOn: object.lightsOn === false })}>
+                <Lightbulb size={17} />
+              </RoomButton>
+            )}
             <RoomButton className="home-tool" title="Вернуть в инвентарь" aria-label="Вернуть в инвентарь"
               onAction={onRemove}><PackageMinus size={17} /></RoomButton>
           </>

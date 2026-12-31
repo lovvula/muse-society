@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import type { ReactNode } from 'react'
-import { canvas, orderLayers } from './model.ts'
+import { canvas, CHARACTER_BASE_SCALE, characterGround, orderLayers } from './model.ts'
 import type { Frame, Layer } from './model.ts'
 
 type Props = {
@@ -8,6 +8,7 @@ type Props = {
   frame?: Frame
   className?: string
   label?: string
+  fullBodyScale?: boolean
   underlay?: ReactNode
   children?: ReactNode
 }
@@ -57,7 +58,10 @@ function RenderLayer({ layer }: { layer: Layer }) {
   )
 }
 
-export function CharacterRenderer({ layers, frame = canvas, className, label, underlay, children }: Props) {
+export function CharacterRenderer({ layers, frame = canvas, className, label, fullBodyScale, underlay, children }: Props) {
+  const { x, y } = characterGround
+  const transform = fullBodyScale
+    ? `translate(${x} ${y}) scale(${CHARACTER_BASE_SCALE}) translate(${-x} ${-y})` : undefined
   return (
     <svg
       className={className}
@@ -67,7 +71,9 @@ export function CharacterRenderer({ layers, frame = canvas, className, label, un
       aria-hidden={label ? undefined : true}
     >
       {underlay}
-      {orderLayers(layers).map((layer) => <RenderLayer key={layer.id} layer={layer} />)}
+      <g transform={transform}>
+        {orderLayers(layers).map((layer) => <RenderLayer key={layer.id} layer={layer} />)}
+      </g>
       {children}
     </svg>
   )

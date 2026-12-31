@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { CSSProperties } from 'react'
 import {
   Check, Circle, Droplet, Ellipsis, Eye, Flower2, Heart, LockKeyhole, Maximize, Minimize,
   Paintbrush, Redo2, ScanFace, Shirt, Smile, Sparkles, Undo2, Waves,
@@ -7,7 +8,7 @@ import type { LucideIcon } from 'lucide-react'
 import { CharacterRenderer } from '../character/CharacterRenderer.tsx'
 import { characterLayers, choiceAvailable, getGroup, hairFilters } from '../character/catalog.ts'
 import type { GroupId } from '../character/catalog.ts'
-import { cameras } from '../character/model.ts'
+import { cameras, CHARACTER_BASE_SCALE } from '../character/model.ts'
 import type { Layer } from '../character/model.ts'
 import { selectChoice } from '../character/progress.ts'
 import type { useEditor } from '../character/useEditor.ts'
@@ -99,7 +100,8 @@ export function Salon({ editor, layers, outfit }: { editor: Editor; layers: read
 
   return (
     <main className={section === 'appearance' ? 'salon-layout salon-appearance' : 'salon-layout'}>
-      <section className={`salon-stage ${closeUp ? 'is-close' : ''}`} aria-label="Примерочная">
+      <section className={`salon-stage ${closeUp ? 'is-close' : ''}`} aria-label="Примерочная"
+        style={{ '--character-base-scale': CHARACTER_BASE_SCALE } as CSSProperties}>
         <div className="stage-backdrop" />
         {!closeUp && <div className="stage-shadow" aria-hidden="true" />}
         <SalonCharacter layers={layers} closeUp={closeUp} />

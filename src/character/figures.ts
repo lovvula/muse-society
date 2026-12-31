@@ -27,6 +27,17 @@ export const bodyMaster: Layer = {
   clip: `M 0 0 H ${canvas.width} V ${canvas.height} H 0 Z ${frontLock}`,
 }
 
+// Registered on the master canvas. The calves and feet are fitted using the
+// original skin artwork so the rest of the figure can stay at the same origin.
+const legacyHeelsBody: Layer = {
+  ...rasterLayer(
+    'body-master-heels', 'Фигура на каблуках', 'body',
+    new URL('../../assets/derived/body-master-heels.png', import.meta.url).href,
+    'assets/derived/body-master-heels.png', canvas,
+  ),
+  clip: bodyMaster.clip,
+}
+
 export const classicLegacyHair: Layer = {
   ...master,
   id: 'hair-original-front',
@@ -58,6 +69,9 @@ export const figures: readonly Figure[] = [
     layers: classicHasModularBase && classicBody
       ? [classicBody, ...(classicBaseClothing ? [classicBaseClothing] : [])]
       : [bodyMaster],
+    heelsBody: classicHasModularBase
+      ? registeredLayer('body-classic-heels', 'Фигура на каблуках', 'body', 'figures/classic/body_heels.png')
+      : legacyHeelsBody,
     landmarks: bodyLandmarks,
   },
 ]

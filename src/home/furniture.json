@@ -1,5 +1,17 @@
 [
   {
+    "id": "velvet-midnight-tree",
+    "name": "Ёлка Velvet Midnight",
+    "category": "decor",
+    "asset": "decor/velvet-midnight/tree-lit.svg",
+    "thumbnail": "decor/velvet-midnight/tree-unlit.png",
+    "unlitAsset": "decor/velvet-midnight/tree-unlit.png",
+    "width": 400, "height": 600,
+    "scale": { "default": 1, "min": 0.4, "max": 1.25 },
+    "quantity": 1,
+    "spawn": { "x": 1190, "y": 489 }
+  },
+  {
     "id": "velvet-sofa",
     "name": "Кремовый диван",
     "category": "furniture",

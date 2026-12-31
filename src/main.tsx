@@ -8,9 +8,13 @@ import { cameras } from './character/model.ts'
 import { useEditor } from './character/useEditor.ts'
 import { Home } from './home/Home.tsx'
 import { useRoomEditor } from './home/useRoomEditor.ts'
+import { wardrobeInventory } from './wardrobe/catalog.ts'
 import { useWardrobe } from './wardrobe/useWardrobe.ts'
 import { Salon } from './salon/Salon.tsx'
 import './styles.css'
+
+const player = 'i.m.ulyana'
+const inventory = wardrobeInventory(player, import.meta.env.DEV)
 
 function currentPage(): 'lab' | 'home' | 'salon' {
   if (window.location.hash === '#asset-lab') return 'lab'
@@ -20,7 +24,7 @@ function currentPage(): 'lab' | 'home' | 'salon' {
 
 function App() {
   const [page, setPage] = useState(currentPage)
-  const wardrobe = useWardrobe()
+  const wardrobe = useWardrobe(inventory)
   const editor = useEditor(wardrobe.legacyAccessory)
   const roomEditor = useRoomEditor()
   const layers = characterLayers(editor.appearance, wardrobe.current)
@@ -44,7 +48,7 @@ function App() {
         </a>
         <div className="profile">
           <div className="profile-photo"><CharacterRenderer layers={layers} frame={cameras.profile} /></div>
-          <span>i.m.ulyana</span>
+          <span>{player}</span>
         </div>
         <nav className="top-nav" aria-label="Главное меню">
           <a href="#home" aria-current={page === 'home' ? 'page' : undefined}><House size={19} /><span>Мой дом</span></a>

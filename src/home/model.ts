@@ -1,4 +1,4 @@
-import { cameras } from '../character/model.ts'
+import { cameras, CHARACTER_BASE_SCALE, characterGround } from '../character/model.ts'
 import { findFurniture } from './catalog.ts'
 import type { Point } from './catalog.ts'
 
@@ -11,22 +11,31 @@ export const apartment = {
 
 export const avatarId = 'avatar'
 export const avatarFrame = cameras.full
-export const avatarDimensions = { width: 268, height: 268 * avatarFrame.height / avatarFrame.width }
+const avatarUnits = 268 / avatarFrame.width
+const originalAvatarHeight = avatarFrame.height * avatarUnits
+export const avatarDimensions = { width: 268 * CHARACTER_BASE_SCALE, height: originalAvatarHeight * CHARACTER_BASE_SCALE }
+// Room saves use the original frame center. Offset the enlarged box around the ground point.
+export const avatarCenterOffsetY =
+  (characterGround.y - avatarFrame.y - avatarFrame.height / 2) * avatarUnits * (1 - CHARACTER_BASE_SCALE)
+export const avatarTop = avatarCenterOffsetY - avatarDimensions.height / 2
 export const avatarScale = { default: 1, min: 0.55, max: 5 }
 export const roomPositionInset = 12
 export const avatarMaxTop = apartment.height * 0.3
 const waistScale = 4.65
 export const avatarWaistView = {
   scale: waistScale,
-  y: 36 + avatarDimensions.height * waistScale / 2,
+  y: 36 - avatarTop * waistScale,
 }
+export const legacyAvatarWaistY = Math.round((36 + originalAvatarHeight * waistScale / 2) * 10) / 10
 
 type Positioned = Point & { id: string; scale: number }
 export type Avatar = Positioned & { kind: 'avatar'; id: typeof avatarId; visible: boolean }
-export type Item = Positioned & { kind: 'item'; itemId: string; rotation: number; flipped: boolean }
+export type Item = Positioned & { kind: 'item'; itemId: string; rotation: number; flipped: boolean; lightsOn?: boolean }
 export type RoomObject = Avatar | Item
 export type Room = { objects: readonly RoomObject[] }
-export type ObjectPatch = Partial<Point & { scale: number; rotation: number; flipped: boolean; visible: boolean }>
+export type ObjectPatch = Partial<Point & {
+  scale: number; rotation: number; flipped: boolean; visible: boolean; lightsOn: boolean
+}>
 export type LayerShift = 'back' | 'backward' | 'forward' | 'front'
 
 const fallbackItemScale = { min: 0.55, max: 1.45 }
@@ -57,7 +66,7 @@ export function patchObject<T extends RoomObject>(object: T, patch: ObjectPatch)
   const scale = limit(patch.scale, object.scale, bounds.min, bounds.max, 100)
   const regularMaxY = apartment.height - roomPositionInset
   const maxY = object.kind === 'avatar'
-    ? Math.max(regularMaxY, Math.floor((avatarMaxTop + avatarDimensions.height * scale / 2) * 10) / 10) : regularMaxY
+    ? Math.max(regularMaxY, Math.floor((avatarMaxTop - avatarTop * scale) * 10) / 10) : regularMaxY
   const y = limit(patch.y ?? (scale !== object.scale ? object.y : undefined), object.y, roomPositionInset, maxY, 10)
 
   if (object.kind === 'avatar') {
@@ -67,9 +76,10 @@ export function patchObject<T extends RoomObject>(object: T, patch: ObjectPatch)
   }
   const rotation = limit(patch.rotation, object.rotation, -180, 180, 1)
   const flipped = patch.flipped ?? object.flipped
+  const lightsOn = findFurniture(object.itemId)?.unlitAsset ? patch.lightsOn ?? object.lightsOn : undefined
   return x === object.x && y === object.y && scale === object.scale
-    && rotation === object.rotation && flipped === object.flipped
-    ? object : { ...object, x, y, scale, rotation, flipped }
+    && rotation === object.rotation && flipped === object.flipped && lightsOn === object.lightsOn
+    ? object : { ...object, x, y, scale, rotation, flipped, ...(lightsOn === undefined ? {} : { lightsOn }) }
 }
 
 export function inventoryCounts(room: Room) {

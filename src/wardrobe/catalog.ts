@@ -1,4 +1,4 @@
-import type { Frame, Slot } from '../character/model.ts'
+import type { FootPose, Frame, Slot } from '../character/model.ts'
 
 export const categories = [
   'top', 'bottom', 'dress', 'outerwear', 'shoes', 'bag', 'jewelry',
@@ -26,10 +26,13 @@ export type Garment = {
   layers: readonly [GarmentLayer, ...GarmentLayer[]]
   color: string
   collection: string
-  price: number
-  currency: 'Coins' | 'Gems'
-  rarity: 'common' | 'rare' | 'epic' | 'legendary'
+  price?: number
+  currency?: 'Coins' | 'Gems'
+  rarity?: 'common' | 'rare' | 'epic' | 'legendary'
   owned: boolean
+  limited?: boolean
+  sole?: 'flat' | 'high-heel'
+  footPose?: FootPose
   incompatibleSlots?: readonly ItemCategory[]
   incompatibleIds?: readonly string[]
   temporary?: boolean
@@ -89,6 +92,28 @@ export const garments: readonly Garment[] = [
   sample('tailored', 'Палаццо', 'bottom', 'Брюки', '#43425a', 'pants', [331, 505, 480, 944]),
   sample('pearl', 'Жемчуг', 'bottom', 'Юбка', '#f9e8ca', 'skirt', [330, 510, 365, 435]),
   {
+    id: 'velvet-midnight-dress',
+    name: 'Бархатная полночь',
+    category: 'dress',
+    slot: 'dress',
+    subcategory: 'Бархатное платье мини',
+    thumbnail: 'thumbnails/velvet-midnight-dress-thumb-v2.png',
+    layers: [
+      {
+        file: 'classic/dress/velvet-midnight-dress-shoulder.png',
+        frame: { x: 580, y: 258, width: 42, height: 106 },
+      },
+      {
+        file: 'classic/dress/velvet-midnight-dress-front-v2.png',
+        frame: { x: 256, y: 195, width: 512, height: 768 },
+      },
+    ],
+    color: '#780b24',
+    collection: 'Velvet Midnight',
+    owned: true,
+    temporary: false,
+  },
+  {
     id: 'soft-dress',
     name: 'Soft Dress',
     category: 'dress',
@@ -116,6 +141,7 @@ export const garments: readonly Garment[] = [
     thumbnail: 'thumbnails/daily-sneakers-thumb.png',
     layers: [{ file: 'classic/shoes/daily-sneakers-front.png' }],
     color: '#ebe7e1',
+    sole: 'flat',
     collection: 'Muse Essentials',
     price: 0,
     currency: 'Coins',
@@ -131,11 +157,30 @@ export const garments: readonly Garment[] = [
     thumbnail: 'thumbnails/classic-heels-thumb.png',
     layers: [{ file: 'classic/shoes/classic-heels-front.png' }],
     color: '#262527',
+    sole: 'high-heel',
     collection: 'Muse Essentials',
     price: 0,
     currency: 'Coins',
     rarity: 'common',
     owned: true,
+  },
+  {
+    id: 'golden-heels',
+    name: 'Golden Heels',
+    category: 'shoes',
+    slot: 'shoes',
+    subcategory: 'Босоножки',
+    thumbnail: 'thumbnails/golden-heels-thumb.png',
+    layers: [
+      { file: 'classic/shoes/golden-heels-back.png', slot: 'behind-body' },
+      { file: 'classic/shoes/golden-heels-front.png' },
+    ],
+    color: '#c4a471',
+    collection: 'Velvet Midnight',
+    sole: 'high-heel',
+    footPose: 'heels',
+    limited: true,
+    owned: false,
   },
   sample('boots', 'Эспрессо', 'shoes', 'Сапоги', '#663c3a', 'boots', [342, 1050, 504, 454]),
   sample('bag-bordeaux', 'Бордо', 'bag', 'Сумка', '#96324f', 'bag', [637, 793, 176, 166], {
@@ -150,6 +195,14 @@ export const garments: readonly Garment[] = [
   }),
 ]
 
-export const ownedItems = garments.filter(item => item.owned && item.category !== 'accessories')
+const wardrobeItems = garments.filter(item => item.category !== 'accessories')
+export const wardrobeById = new Map(wardrobeItems.map(item => [item.id, item]))
+export const ownedItems = wardrobeItems.filter(item => item.owned)
 export const accessories = garments.filter(item => item.owned && item.category === 'accessories')
 export const ownedById = new Map(ownedItems.map(item => [item.id, item]))
+
+export function wardrobeInventory(player: string, preview: boolean): ReadonlyMap<string, Garment> {
+  if (!preview || player !== 'i.m.ulyana') return ownedById
+  return new Map(wardrobeItems.filter(item => item.owned || item.id === 'golden-heels')
+    .map(item => [item.id, item]))
+}

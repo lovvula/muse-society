@@ -15,6 +15,7 @@ export type Furniture = {
   category: Exclude<Category, 'all'>
   asset: string
   thumbnail: string
+  unlitAsset?: string
   width: number
   height: number
   scale: ScaleLimits

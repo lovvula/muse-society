@@ -1,6 +1,6 @@
 import { isRecord, readSave, writeSave } from '../persistence.ts'
 import { findFurniture } from './catalog.ts'
-import { apartment, avatarId, defaultAvatar, defaultRoom, itemAt, patchObject } from './model.ts'
+import { apartment, avatarId, avatarWaistView, defaultAvatar, defaultRoom, itemAt, legacyAvatarWaistY, patchObject } from './model.ts'
 import type { ObjectPatch, Room, RoomObject } from './model.ts'
 
 export const roomStorageKey = `muse-society.apartment.${apartment.id}`
@@ -13,6 +13,7 @@ function parsePatch(value: Record<string, unknown>): ObjectPatch {
     rotation: typeof value.rotation === 'number' ? value.rotation : undefined,
     flipped: typeof value.flipped === 'boolean' ? value.flipped : undefined,
     visible: typeof value.visible === 'boolean' ? value.visible : undefined,
+    lightsOn: typeof value.lightsOn === 'boolean' ? value.lightsOn : undefined,
   }
 }
 
@@ -26,7 +27,10 @@ export function readRoom(storage: Pick<Storage, 'getItem'>): Room {
   for (const value of layout.objects) {
     if (!isRecord(value) || typeof value.id !== 'string' || !value.id || seen.has(value.id)) continue
     if (value.kind === 'avatar' && value.id === avatarId) {
-      objects.push(patchObject(defaultAvatar, parsePatch(value)))
+      const patch = parsePatch(value)
+      // Reframe layouts saved with the previous waist shortcut.
+      if (patch.scale === avatarWaistView.scale && patch.y === legacyAvatarWaistY) patch.y = avatarWaistView.y
+      objects.push(patchObject(defaultAvatar, patch))
     } else if (value.kind === 'item' && value.id !== avatarId && typeof value.itemId === 'string') {
       const definition = findFurniture(value.itemId)
       const count = counts.get(value.itemId) ?? 0

@@ -5,10 +5,14 @@ export const slots = [
 ] as const
 
 export type Slot = typeof slots[number]
+export type FootPose = 'flat' | 'heels'
 export type Frame = { x: number; y: number; width: number; height: number }
 export type Landmark = { id: string; label: string; x: number; y: number; estimated?: true }
 
 export const canvas: Frame = { x: 0, y: 0, width: 1024, height: 1536 }
+export const CHARACTER_BASE_SCALE = 1.15
+// Ground contact in master coordinates. The full-body camera includes padding below it.
+export const characterGround = { x: canvas.width / 2, y: 1483 }
 export const cameras = {
   full: { x: 112, y: -2, width: 800, height: 1540 },
   close: { x: 267, y: -5, width: 495, height: 569 },
@@ -39,6 +43,7 @@ export type Layer = Frame & {
 export type Figure = {
   id: string
   layers: readonly Layer[]
+  heelsBody?: Layer
   landmarks: readonly Landmark[]
 }
 

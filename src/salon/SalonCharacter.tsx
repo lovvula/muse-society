@@ -48,6 +48,7 @@ export const SalonCharacter = memo(function SalonCharacter({
       className="stage-character"
       layers={displayedLayers}
       frame={closeUp ? cameras.close : cameras.full}
+      fullBodyScale={!closeUp}
       label={closeUp ? 'Персонаж крупным планом' : 'Персонаж в полный рост'}
     />
   )

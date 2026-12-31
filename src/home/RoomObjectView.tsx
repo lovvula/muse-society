@@ -4,7 +4,7 @@ import { CharacterRenderer } from '../character/CharacterRenderer.tsx'
 import type { Layer } from '../character/model.ts'
 import { furnitureArtwork } from './artwork.ts'
 import { findFurniture } from './catalog.ts'
-import { apartment, avatarFrame } from './model.ts'
+import { apartment, avatarCenterOffsetY, avatarFrame } from './model.ts'
 import type { RoomObject } from './model.ts'
 import { objectDimensions } from './roomGeometry.ts'
 
@@ -14,10 +14,11 @@ export function roomObjectName(object: RoomObject) {
 
 function objectStyle(object: RoomObject): CSSProperties {
   const rotation = object.kind === 'item' ? object.rotation : 0
+  const centerY = object.kind === 'avatar' ? object.y + avatarCenterOffsetY * object.scale : object.y
   const { width, height } = objectDimensions(object)
   return {
     left: `${object.x / apartment.width * 100}%`,
-    top: `${object.y / apartment.height * 100}%`,
+    top: `${centerY / apartment.height * 100}%`,
     width: `${width * object.scale / apartment.width * 100}%`,
     height: `${height * object.scale / apartment.height * 100}%`,
     transform: `translate(-50%, -50%) rotate(${rotation}deg)`,
@@ -34,9 +35,11 @@ export const RoomObjectView = memo(function RoomObjectView({
 }) {
   if (object.kind === 'avatar' && !object.visible) return null
   const definition = object.kind === 'item' ? findFurniture(object.itemId) : undefined
+  const asset = object.kind === 'item' && (ghost || object.lightsOn === false)
+    ? definition?.unlitAsset ?? definition?.asset : definition?.asset
   const art = object.kind === 'avatar'
     ? <CharacterRenderer layers={layers} frame={avatarFrame} className="home-avatar" />
-    : <img alt="" src={definition && furnitureArtwork(definition.asset)} draggable={false}
+    : <img alt="" src={asset && furnitureArtwork(asset)} draggable={false}
         className={object.flipped ? 'room-flipped' : undefined} />
 
   if (ghost) return <div className="room-object room-drop-ghost" style={objectStyle(object)} aria-hidden="true">{art}</div>

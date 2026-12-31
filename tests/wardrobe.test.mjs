@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { access } from 'node:fs/promises'
 import test from 'node:test'
-import { categories, garments, ownedItems } from '../src/wardrobe/catalog.ts'
-import { outfitLayers } from '../src/wardrobe/artwork.ts'
+import { categories, garments, ownedItems, wardrobeInventory } from '../src/wardrobe/catalog.ts'
+import { outfitFootPose, outfitLayers } from '../src/wardrobe/artwork.ts'
 import { characterLayers } from '../src/character/catalog.ts'
-import { orderLayers } from '../src/character/model.ts'
+import { canvas, orderLayers } from '../src/character/model.ts'
 import {
   changeOutfit, initialWardrobe, readWardrobe, storageKey, toggleItem, writeWardrobe,
 } from '../src/wardrobe/model.ts'
@@ -52,6 +52,55 @@ test('shoes survive in the current outfit and saved looks and can be removed ind
   const barefoot = toggleItem(restored.current, 'boots')
   assert.deepEqual(barefoot, ['aqua'])
   assert.equal(characterLayers(defaultAppearance, barefoot).some(layer => layer.slot === 'shoes'), false)
+})
+
+test('Golden Heels are granted only to the local preview player and restore the heel pose from a saved look', async () => {
+  const inventory = wardrobeInventory('i.m.ulyana', true)
+  const item = inventory.get('golden-heels')
+  assert.equal(item?.collection, 'Velvet Midnight')
+  assert.equal(item?.limited, true)
+  assert.equal(item?.sole, 'high-heel')
+  assert.equal(item.price, undefined)
+  assert.equal(wardrobeInventory('i.m.ulyana', false).has(item.id), false)
+  assert.equal(wardrobeInventory('another-player', true).has(item.id), false)
+  assert.deepEqual(toggleItem([], item.id), [])
+
+  const denim = ['everyday-tee', 'classic-denim', 'daily-sneakers', 'bag-bordeaux']
+  const dressed = toggleItem(denim, item.id, inventory)
+  assert.deepEqual(dressed, ['everyday-tee', 'classic-denim', 'bag-bordeaux', item.id])
+  const withDress = toggleItem(dressed, 'soft-dress', inventory)
+  const look = { id: 'velvet', name: 'Velvet Midnight', outfit: withDress }
+  const data = new Map()
+  const storage = { getItem: key => data.get(key), setItem: (key, value) => data.set(key, value) }
+  writeWardrobe(storage, { current: withDress, previous: dressed, looks: [look] })
+  const restored = readWardrobe(storage, inventory)
+  assert.deepEqual(restored, { current: ['bag-bordeaux', item.id, 'soft-dress'], previous: dressed, looks: [look] })
+  assert.equal(outfitFootPose(restored.looks[0].outfit), 'heels')
+  assert.equal(readWardrobe(storage).current.includes(item.id), false)
+
+  const ordered = orderLayers(characterLayers(defaultAppearance, restored.current))
+  const pose = ordered.find(layer => layer.slot === 'body')
+  assert.equal(pose.id, 'body-master-heels')
+  await access(new URL('../' + pose.art.file, import.meta.url))
+  assert.deepEqual(ordered.map(({ slot }) => slot), ['behind-body', 'behind-body', 'body', 'shoes', 'dress', 'bag', 'hair-front'])
+  const pair = ordered.filter(layer => layer.id.startsWith('wear-golden-heels-'))
+  assert.deepEqual(pair.map(layer => layer.art.file), [
+    'assets/wardrobe/classic/shoes/golden-heels-back.png',
+    'assets/wardrobe/classic/shoes/golden-heels-front.png',
+  ])
+  assert.equal(pair[0].slot, 'behind-body')
+  assert.equal(pair[1].slot, 'shoes')
+  for (const { x, y, width, height, scale } of [...pair, pose]) {
+    assert.deepEqual({ x, y, width, height }, canvas)
+    assert.equal(scale, 1)
+  }
+  for (const id of [item.id, 'daily-sneakers', 'classic-heels', 'boots']) {
+    const changed = toggleItem(restored.current, id, inventory)
+    assert.equal(outfitFootPose(changed), 'flat')
+    const changedLayers = characterLayers(defaultAppearance, changed)
+    assert.equal(changedLayers.find(layer => layer.slot === 'body').id, 'body-master')
+    assert.equal(changedLayers.some(layer => layer.id.startsWith('wear-golden-heels-')), false)
+  }
 })
 
 test('reset and reapply preserve the previous outfit and the saved look', () => {

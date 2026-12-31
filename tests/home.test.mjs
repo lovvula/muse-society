@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import test from 'node:test'
-import { addItem, apartment, avatarDimensions, avatarId, avatarScale, avatarWaistView, defaultAvatar, defaultRoom, editObject, insideRoom,
-  inventoryCounts, patchObject, removeItem, returnAllFurnishings, roomPoint, shiftLayer } from '../src/home/model.ts'
+import { addItem, apartment, avatarDimensions, avatarFrame, avatarId, avatarScale, avatarTop, avatarWaistView, defaultAvatar,
+  defaultRoom, editObject, insideRoom, inventoryCounts, legacyAvatarWaistY, patchObject, removeItem, returnAllFurnishings,
+  roomPoint, shiftLayer } from '../src/home/model.ts'
 import { categories, filterFurniture, findFurniture, furniture } from '../src/home/catalog.ts'
 import { initialHistory, updateHistory } from '../src/home/history.ts'
 import { readRoom, roomStorageKey, writeRoom } from '../src/home/progress.ts'
 import { corners, flipAcrossSide, handlePoint, resizeFromCorner, rotate, scenePoint } from '../src/home/roomGeometry.ts'
 import { defaultAppearance, readProgress, storageKey, writeProgress } from '../src/character/progress.ts'
+import { CHARACTER_BASE_SCALE, characterGround } from '../src/character/model.ts'
 
 function memoryStorage() {
   const entries = new Map()
@@ -19,7 +21,7 @@ test('furniture catalog uses unique IDs, working local art and valid placement s
   const categoryIds = new Set(categories.slice(1).map(([id]) => id))
   for (const item of furniture) {
     assert.ok(categoryIds.has(item.category))
-    for (const file of [item.asset, item.thumbnail]) {
+    for (const file of [item.asset, item.thumbnail, item.unlitAsset].filter(Boolean)) {
       assert.ok(existsSync(new URL(`../assets/furniture/${file}`, import.meta.url)), file)
     }
     assert.ok(item.width > 0 && item.height > 0)
@@ -30,6 +32,20 @@ test('furniture catalog uses unique IDs, working local art and valid placement s
   assert.equal(filterFurniture('textiles', '  КОВЕР ')[0].id, 'floral-rug')
   assert.equal(filterFurniture('furniture', 'ирис').length, 0)
   assert.ok(existsSync(new URL(apartment.background)))
+})
+
+test('Velvet Midnight keeps the garland setting after moving, flipping and saving', () => {
+  const tree = addItem(defaultRoom, 'velvet-midnight-tree', 'tree')
+  const unlit = editObject(tree, 'tree', { lightsOn: false })
+  const moved = editObject(unlit, 'tree', { x: 1130, scale: 0.9, flipped: true })
+  const storage = memoryStorage()
+  writeRoom(storage, moved)
+  assert.deepEqual(readRoom(storage), moved)
+  assert.equal(readRoom(storage).objects[1].lightsOn, false)
+  const relit = editObject(readRoom(storage), 'tree', { lightsOn: true })
+  assert.equal(relit.objects[1].lightsOn, true)
+  assert.equal(relit.objects[1].flipped, true)
+  assert.equal(relit.objects[1].scale, 0.9)
 })
 
 test('a placed item cannot be added twice, but can be placed again after returning it', () => {
@@ -196,7 +212,7 @@ test('both reflection handles retain the previous state within the crossing marg
 
 test('avatar corner resizing keeps the opposite corner fixed and respects avatar scale limits', () => {
   const { width, height } = avatarDimensions
-  const bounds = { left: -width / 2, right: width / 2, top: -height / 2, bottom: height / 2 }
+  const bounds = { left: -width / 2, right: width / 2, top: avatarTop, bottom: avatarTop + height }
   const fixed = handlePoint(bounds, 'nw')
   const avatar = patchObject(defaultAvatar, { y: 300 })
   const start = scenePoint(avatar, fixed)
@@ -208,14 +224,28 @@ test('avatar corner resizing keeps the opposite corner fixed and respects avatar
   }
 })
 
+test('the visual scale keeps the room avatar grounded at saved positions and scales', () => {
+  const originalWidth = 268
+  const groundFraction = (characterGround.y - avatarFrame.y) / avatarFrame.height
+  const originalHeight = originalWidth * avatarFrame.height / avatarFrame.width
+  assert.equal(avatarDimensions.width / originalWidth, CHARACTER_BASE_SCALE)
+  for (const avatar of [defaultAvatar, patchObject(defaultAvatar, { y: 712, scale: 1.37 })]) {
+    const originalGroundY = avatar.y + (groundFraction - 0.5) * originalHeight * avatar.scale
+    const groundY = scenePoint(avatar, { x: 0, y: avatarTop + groundFraction * avatarDimensions.height }).y
+    assert.ok(Math.abs(groundY - originalGroundY) < 1e-8)
+  }
+})
+
 test('the waist-up avatar framing crops at the room edge and survives saving and zooming out', () => {
   const room = editObject(defaultRoom, avatarId, avatarWaistView)
   const avatar = room.objects[0]
   assert.ok(avatar.y > apartment.height)
-  assert.ok(Math.abs(avatar.y - avatarDimensions.height * avatar.scale / 2 - 36) < 0.1)
+  assert.ok(Math.abs(avatar.y + avatarTop * avatar.scale - 36) < 0.1)
   const storage = memoryStorage()
   writeRoom(storage, room)
   assert.deepEqual(readRoom(storage), room)
   const zoomedOut = editObject(room, avatarId, { scale: 1 }).objects[0]
   assert.ok(zoomedOut.y < apartment.height)
+  writeRoom(storage, { objects: [{ ...avatar, y: legacyAvatarWaistY }] })
+  assert.deepEqual(readRoom(storage), room)
 })

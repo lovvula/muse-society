@@ -35,6 +35,7 @@
 .garments button > svg { width: 100%; height: clamp(78px, 9cqw, 120px); filter: drop-shadow(0 3px 3px #55273922); }
 .garments i { position: absolute; top: 7px; right: 7px; padding: 3px; display: grid; border-radius: 50%; color: white; background: var(--wine); }
 .wardrobe small { display: block; font-size: 11px; color: var(--muted); text-align: center; padding: 10px 0; }
+.wardrobe .garment-collection { padding: 0; line-height: 1.25; }
 .wardrobe footer { border-top: 1px solid var(--line); padding-top: 6px; font-size: 12px; }
 .outfit-actions { margin-bottom: 6px; }
 .wardrobe footer > .primary-button { width: 100%; }

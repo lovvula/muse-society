@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Point } from './catalog.ts'
 import { objectDimensions, rotate } from './roomGeometry.ts'
 import type { Bounds } from './roomGeometry.ts'
+import { avatarCenterOffsetY } from './model.ts'
 import type { RoomObject } from './model.ts'
 
 type Mask = { width: number; height: number; pixels: Uint8ClampedArray; bounds: Bounds }
@@ -66,11 +67,12 @@ export function useVisualBounds(object: RoomObject, image: HTMLImageElement | nu
   const size = mask && image ? fittedSize(object, image) : objectDimensions(object)
   const { left, right, top, bottom } = mask?.bounds ?? { left: 0, right: 1, top: 0, bottom: 1 }
   const flipped = object.kind === 'item' && object.flipped
+  const centerY = object.kind === 'avatar' ? avatarCenterOffsetY : 0
   return {
     left: (flipped ? 0.5 - right : left - 0.5) * size.width,
     right: (flipped ? 0.5 - left : right - 0.5) * size.width,
-    top: (top - 0.5) * size.height,
-    bottom: (bottom - 0.5) * size.height,
+    top: centerY + (top - 0.5) * size.height,
+    bottom: centerY + (bottom - 0.5) * size.height,
   }
 }
 

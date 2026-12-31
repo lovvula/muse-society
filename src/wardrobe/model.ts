@@ -15,18 +15,18 @@ function excludes(a: Garment, b: Garment) {
     || a.incompatibleSlots?.includes(b.slot) || a.incompatibleIds?.includes(b.id)
 }
 
-function equip(outfit: Outfit, id: string): Outfit {
-  const item = ownedById.get(id)
+function equip(outfit: Outfit, id: string, inventory: ReadonlyMap<string, Garment>): Outfit {
+  const item = inventory.get(id)
   if (!item) return outfit
   const compatible = outfit.filter(otherId => {
-    const other = ownedById.get(otherId)
+    const other = inventory.get(otherId)
     return other && other.slot !== item.slot && !excludes(item, other) && !excludes(other, item)
   })
   return [...compatible, id]
 }
 
-export function toggleItem(outfit: Outfit, id: string): Outfit {
-  return outfit.includes(id) ? outfit.filter(current => current !== id) : equip(outfit, id)
+export function toggleItem(outfit: Outfit, id: string, inventory: ReadonlyMap<string, Garment> = ownedById): Outfit {
+  return outfit.includes(id) ? outfit.filter(current => current !== id) : equip(outfit, id, inventory)
 }
 
 export function sameOutfit(a: Outfit, b: Outfit) {
@@ -38,12 +38,12 @@ export function changeOutfit(state: Wardrobe, current: Outfit): Wardrobe {
   return { ...state, previous: state.current, current }
 }
 
-function restoreOutfit(value: unknown): Outfit {
+function restoreOutfit(value: unknown, inventory: ReadonlyMap<string, Garment>): Outfit {
   if (!Array.isArray(value)) return []
-  return value.reduce<Outfit>((result, id) => typeof id === 'string' ? equip(result, id) : result, [])
+  return value.reduce<Outfit>((result, id) => typeof id === 'string' ? equip(result, id, inventory) : result, [])
 }
 
-export function readWardrobe(storage: Pick<Storage, 'getItem'>): Wardrobe {
+export function readWardrobe(storage: Pick<Storage, 'getItem'>, inventory: ReadonlyMap<string, Garment> = ownedById): Wardrobe {
   const data = readSave(storage, storageKey, 'wardrobe')
   if (!isRecord(data)) return initialWardrobe
   const looks: Look[] = []
@@ -52,15 +52,15 @@ export function readWardrobe(storage: Pick<Storage, 'getItem'>): Wardrobe {
     if (!isRecord(look) || typeof look.id !== 'string' || !look.id || ids.has(look.id)
       || typeof look.name !== 'string' || !look.name.trim() || !Array.isArray(look.outfit)) continue
     ids.add(look.id)
-    looks.push({ id: look.id, name: look.name.trim().slice(0, maxNameLength), outfit: restoreOutfit(look.outfit) })
+    looks.push({ id: look.id, name: look.name.trim().slice(0, maxNameLength), outfit: restoreOutfit(look.outfit, inventory) })
   }
   // Keep the old selection until the player explicitly saves a salon choice.
   const current = Array.isArray(data.current) ? data.current : []
   const legacyAccessory = accessories.find(item => current.includes(item.id) || item.id === data.legacyAccessory)
   return {
     ...(legacyAccessory && { legacyAccessory: legacyAccessory.id }),
-    current: restoreOutfit(data.current),
-    previous: Array.isArray(data.previous) ? restoreOutfit(data.previous) : null,
+    current: restoreOutfit(data.current, inventory),
+    previous: Array.isArray(data.previous) ? restoreOutfit(data.previous, inventory) : null,
     looks,
   }
 }

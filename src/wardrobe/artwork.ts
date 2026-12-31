@@ -1,6 +1,6 @@
 import { canvas, rasterLayer } from '../character/model.ts'
-import type { Layer } from '../character/model.ts'
-import { ownedById } from './catalog.ts'
+import type { FootPose, Layer } from '../character/model.ts'
+import { wardrobeById } from './catalog.ts'
 import type { Garment } from './catalog.ts'
 import type { Outfit } from './model.ts'
 
@@ -23,7 +23,12 @@ export function itemLayers(item: Garment): Layer[] {
 
 export function outfitLayers(outfit: Outfit): Layer[] {
   return outfit.flatMap(id => {
-    const item = ownedById.get(id)
+    const item = wardrobeById.get(id)
     return item ? itemLayers(item) : []
   })
+}
+
+export function outfitFootPose(outfit: Outfit): FootPose {
+  const shoes = outfit.map(id => wardrobeById.get(id)).find(item => item?.slot === 'shoes')
+  return shoes?.footPose ?? 'flat'
 }

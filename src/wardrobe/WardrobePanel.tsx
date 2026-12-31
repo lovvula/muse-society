@@ -5,9 +5,9 @@ import { characterLayers } from '../character/catalog.ts'
 import type { Appearance } from '../character/catalog.ts'
 import { cameras, rasterLayer, slotLabels } from '../character/model.ts'
 import { artwork } from './artwork.ts'
-import { categories, ownedItems } from './catalog.ts'
+import { categories } from './catalog.ts'
 import type { Category, Garment } from './catalog.ts'
-import { maxNameLength, sameOutfit, toggleItem } from './model.ts'
+import { maxNameLength, sameOutfit } from './model.ts'
 import type { useWardrobe } from './useWardrobe.ts'
 import './wardrobe.css'
 
@@ -31,8 +31,8 @@ export function WardrobePanel({ wardrobe, appearance, category, selectCategory, 
   const [saved, setSaved] = useState(false)
   const [name, setName] = useState('')
   const [naming, setNaming] = useState(false)
-  const { current, previous, looks, wear } = wardrobe
-  const items = ownedItems.filter(item => item.category === category)
+  const { current, previous, looks, wear, inventory } = wardrobe
+  const items = [...inventory.values()].filter(item => item.category === category)
 
   return (
     <aside className={left ? 'wardrobe wardrobe-left' : 'wardrobe'} aria-label="Гардероб">
@@ -67,7 +67,7 @@ export function WardrobePanel({ wardrobe, appearance, category, selectCategory, 
               {categories.map(id => (
                 <button key={id} aria-pressed={id === category} onClick={() => selectCategory(id)}>
                   {slotLabels[id]}
-                  {ownedItems.some(item => item.category === id && current.includes(item.id)) && <Check size={12} />}
+                  {current.some(itemId => inventory.get(itemId)?.category === id) && <Check size={12} />}
                 </button>
               ))}
             </div>
@@ -77,9 +77,10 @@ export function WardrobePanel({ wardrobe, appearance, category, selectCategory, 
                 const action = (worn ? 'Снять ' : 'Надеть ') + item.name
                 return (
                   <button key={item.id} aria-pressed={worn} aria-label={action} title={action}
-                    onClick={() => wear(toggleItem(current, item.id))}>
+                    onClick={() => wardrobe.toggle(item.id)}>
                     <Thumbnail item={item} />
                     <span>{item.name}</span>
+                    {item.limited && <small className="garment-collection">{item.collection} · Лимитированный</small>}
                     {worn && <i><Check size={14} /></i>}
                   </button>
                 )

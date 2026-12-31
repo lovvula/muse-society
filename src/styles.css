@@ -83,9 +83,13 @@ svg { flex-shrink: 0; }
   border-radius: 21px; box-shadow: var(--lift);
 }
 .salon-stage {
+  --salon-full-body-height: calc(var(--salon-stage-height) - 35px);
   height: var(--salon-stage-height);
   isolation: isolate; position: relative; overflow: hidden; background: #d7bcad;
   border: 1px solid #fff4eb8f;
+}
+.salon-stage:not(.is-close) {
+  height: calc(var(--salon-stage-height) + var(--salon-full-body-height) * (var(--character-base-scale) - 1));
 }
 .stage-backdrop {
   position: absolute; inset: 0;
@@ -93,14 +97,15 @@ svg { flex-shrink: 0; }
     url("../assets/derived/salon-interior.webp") center 55% / cover no-repeat;
 }
 .stage-shadow {
-  position: absolute; bottom: 3.9%; left: 55%; transform: translateX(-50%);
-  width: 28%; height: 2%; background: #69448c29; border-radius: 50%; filter: blur(7px);
+  position: absolute; bottom: calc(var(--salon-stage-height) * .039); left: 55%; transform: translateX(-50%);
+  width: 28%; height: calc(var(--salon-stage-height) * .02); background: #69448c29; border-radius: 50%; filter: blur(7px);
 }
 .stage-character {
-  position: absolute; inset: 15px 0 20px 10%; width: 90%; height: calc(100% - 35px);
+  position: absolute; inset: auto 0 20px 10%; width: 90%; height: var(--salon-full-body-height);
+  overflow: visible;
   filter: drop-shadow(2px 5px 6px #51322b22);
 }
-.is-close .stage-character { inset: 15px 0 0 7%; width: 93%; height: calc(100% - 15px); }
+.is-close .stage-character { inset: 15px 0 0 7%; width: 93%; height: calc(100% - 15px); overflow: hidden; }
 .section-picker {
   position: absolute; top: 20px; left: 17px; display: grid; gap: 4px; padding: 7px;
   background: #fff2edee; border-radius: 15px; border: 1px solid #fff9f3; box-shadow: 0 5px 20px #572e4120;

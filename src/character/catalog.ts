@@ -1,7 +1,7 @@
 import { hairstyleLayers } from './artwork.ts'
 import { classicHasModularBase, classicLegacyHair, figures } from './figures.ts'
 import { accessories } from '../wardrobe/catalog.ts'
-import { itemLayers, outfitLayers } from '../wardrobe/artwork.ts'
+import { itemLayers, outfitFootPose, outfitLayers } from '../wardrobe/artwork.ts'
 import type { Outfit } from '../wardrobe/model.ts'
 import type { Frame, Layer, Slot } from './model.ts'
 
@@ -174,7 +174,8 @@ export function choiceAvailable(group: GroupId, choice: Choice, figureId: string
 
 export function characterLayers(appearance: Appearance, outfit: Outfit = []): Layer[] {
   const figure = figures.find(({ id }) => id === appearance.figure) ?? figures[0]
-  let layers = [...figure.layers]
+  const heelsBody = outfitFootPose(outfit) === 'heels' ? figure.heelsBody : undefined
+  let layers = figure.layers.map(layer => heelsBody && layer.slot === 'body' ? heelsBody : layer)
   for (const id of groupIds) {
     const choice = getGroup(id).choices.find((option) => option.id === appearance[id])
     if (!choice || !choiceAvailable(id, choice, figure.id)) continue
