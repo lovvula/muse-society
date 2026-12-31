@@ -54,15 +54,14 @@ test('shoes survive in the current outfit and saved looks and can be removed ind
   assert.equal(characterLayers(defaultAppearance, barefoot).some(layer => layer.slot === 'shoes'), false)
 })
 
-test('Golden Heels are granted only to the local preview player and restore the heel pose from a saved look', async () => {
-  const inventory = wardrobeInventory('i.m.ulyana', true)
+test('Golden Heels are granted to the designated player in every build and restore the heel pose from a saved look', async () => {
+  const inventory = wardrobeInventory('i.m.ulyana')
   const item = inventory.get('golden-heels')
   assert.equal(item?.collection, 'Velvet Midnight')
   assert.equal(item?.limited, true)
   assert.equal(item?.sole, 'high-heel')
   assert.equal(item.price, undefined)
-  assert.equal(wardrobeInventory('i.m.ulyana', false).has(item.id), false)
-  assert.equal(wardrobeInventory('another-player', true).has(item.id), false)
+  assert.equal(wardrobeInventory('another-player').has(item.id), false)
   assert.deepEqual(toggleItem([], item.id), [])
 
   const denim = ['everyday-tee', 'classic-denim', 'daily-sneakers', 'bag-bordeaux']

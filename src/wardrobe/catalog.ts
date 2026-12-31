@@ -201,8 +201,8 @@ export const ownedItems = wardrobeItems.filter(item => item.owned)
 export const accessories = garments.filter(item => item.owned && item.category === 'accessories')
 export const ownedById = new Map(ownedItems.map(item => [item.id, item]))
 
-export function wardrobeInventory(player: string, preview: boolean): ReadonlyMap<string, Garment> {
-  if (!preview || player !== 'i.m.ulyana') return ownedById
+export function wardrobeInventory(player: string): ReadonlyMap<string, Garment> {
+  if (player !== 'i.m.ulyana') return ownedById
   return new Map(wardrobeItems.filter(item => item.owned || item.id === 'golden-heels')
     .map(item => [item.id, item]))
 }

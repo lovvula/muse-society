@@ -14,7 +14,7 @@ import { Salon } from './salon/Salon.tsx'
 import './styles.css'
 
 const player = 'i.m.ulyana'
-const inventory = wardrobeInventory(player, import.meta.env.DEV)
+const inventory = wardrobeInventory(player)
 
 function currentPage(): 'lab' | 'home' | 'salon' {
   if (window.location.hash === '#asset-lab') return 'lab'
