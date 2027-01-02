@@ -1,0 +1,8 @@
+.panel-save-primary, .panel-save-secondary { width: 100%; display: flex; align-items: center; justify-content: center; gap: 7px; flex-shrink: 0; padding: 0 10px; border-radius: var(--panel-control-radius, 12px); font: 13px var(--panel-font, "Segoe UI", Arial, sans-serif); transition: background-color .15s, border-color .15s; }
+.panel-save-primary { height: var(--panel-primary-height, 44px); border: 1px solid var(--panel-accent, #8b4969); color: #fff8f4; background: var(--panel-accent, #8b4969); font-weight: 600; }
+.panel-save-primary:hover:enabled { background: var(--panel-accent-hover, #7c405e); }
+.panel-save-primary:active:enabled { background: var(--panel-accent-active, #6e3753); }
+.panel-save-secondary { height: var(--panel-secondary-height, 36px); border: 1px solid var(--panel-secondary-border, #dfc5cc); background: var(--panel-card-bg, #fff8f4); color: var(--panel-text, #593447); font-size: 12px; }
+.panel-save-secondary:hover:enabled { background: var(--panel-soft-bg, #f3e1e5); border-color: var(--panel-secondary-hover-border, #c69cae); }
+.panel-save-secondary:active:enabled { background: var(--panel-secondary-active, #ebd5de); }
+:is(.panel-save-primary, .panel-save-secondary):disabled { opacity: .48; }

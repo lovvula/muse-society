@@ -1,20 +1,20 @@
 import assert from 'node:assert/strict'
 import { access } from 'node:fs/promises'
 import test from 'node:test'
-import { categories, garments, ownedItems, wardrobeInventory } from '../src/wardrobe/catalog.ts'
+import { categories, categoryLabels, garmentCategory, filterGarments, jewelryCategories, garments, ownedItems, wardrobeInventory } from '../src/wardrobe/catalog.ts'
 import { outfitFootPose, outfitLayers } from '../src/wardrobe/artwork.ts'
 import { characterLayers } from '../src/character/catalog.ts'
 import { canvas, orderLayers } from '../src/character/model.ts'
 import {
-  changeOutfit, initialWardrobe, readWardrobe, storageKey, toggleItem, writeWardrobe,
+  addLook, applyLook, clothingOutfit, changeOutfit, initialWardrobe, readWardrobe, storageKey, toggleItem, writeWardrobe,
 } from '../src/wardrobe/model.ts'
 import { defaultAppearance, readProgress, writeProgress } from '../src/character/progress.ts'
 import { defaultRoom } from '../src/home/model.ts'
 import { readRoom, writeRoom } from '../src/home/progress.ts'
 
-test('owned samples cover each category and all registered wardrobe files exist', async () => {
+test('owned samples retain their slots and all registered wardrobe files exist', async () => {
   assert.equal(new Set(garments.map(item => item.id)).size, garments.length)
-  assert.deepEqual(new Set(ownedItems.map(item => item.category)), new Set(categories))
+  assert.deepEqual(new Set(ownedItems.filter(item => item.category !== 'jewelry').map(garmentCategory)), new Set(categories.filter(id => id !== 'accessories')))
   for (const item of garments) {
     assert.ok(item.layers.length)
     for (const file of [item.thumbnail, ...item.layers.map(layer => layer.file)]) {
@@ -157,4 +157,63 @@ test('salon owns accessories and a saved salon choice overrides the legacy outfi
     ['body', 'dress', 'jewelry', 'hair-front', 'above-hair'])
   writeProgress(storage, defaultAppearance)
   assert.equal(readProgress(storage, legacy).accessories, 'none')
+})
+
+
+test('wardrobe filters separate skirts without changing persisted bottom slots', () => {
+  assert.deepEqual(categories.map(id => categoryLabels[id]), ['Футболки и топы', 'Брюки и джинсы', 'Юбки', 'Платья', 'Верхняя одежда', 'Обувь', 'Сумки', 'Аксессуары'])
+  const items = wardrobeInventory('i.m.ulyana')
+  assert.equal(garmentCategory(items.get('classic-denim')), 'bottom')
+  assert.equal(garmentCategory(items.get('pleats')), 'skirt')
+  assert.equal(items.get('pleats').slot, 'bottom')
+  assert.ok(!categories.includes('jewelry'))
+  assert.equal(jewelryCategories.length, 5)
+})
+
+test('saving current clothes does not add a look; adding and applying looks preserves salon jewelry', () => {
+  const inventory = wardrobeInventory('i.m.ulyana')
+  const memory = new Map()
+  const storage = { getItem: key => memory.get(key) ?? null, setItem: (key, value) => memory.set(key, value) }
+  const state = { ...initialWardrobe, current: ['everyday-tee', 'classic-denim', 'pendant'], looks: [{ id: 'legacy', name: 'Старый', outfit: ['gala', 'pendant'] }] }
+  writeWardrobe(storage, state)
+  let loaded = readWardrobe(storage, inventory)
+  assert.deepEqual(loaded.current, state.current)
+  assert.equal(loaded.looks.length, 1)
+  const withLook = addLook(loaded, ' Новый ', 'new', inventory)
+  assert.deepEqual(withLook.current, state.current)
+  assert.equal(withLook.looks.length, 2)
+  assert.deepEqual(withLook.looks[0], { id: 'new', name: 'Новый', outfit: ['everyday-tee', 'classic-denim'] })
+  assert.equal(addLook(withLook, '  ', 'empty', inventory), withLook)
+  writeWardrobe(storage, withLook)
+  loaded = readWardrobe(storage, inventory)
+  assert.deepEqual(applyLook(['gala', 'pendant'], loaded.looks[0].outfit, inventory), ['pendant', 'everyday-tee', 'classic-denim'])
+  assert.deepEqual(applyLook([], loaded.looks[1].outfit, inventory), ['gala', 'pendant'])
+  assert.deepEqual(clothingOutfit(loaded.current, inventory), ['everyday-tee', 'classic-denim'])
+})
+
+test('future jewelry subcategories and accessories can coexist without merging graphic layers', () => {
+  const necklace = garments.find(item => item.id === 'pendant')
+  const entries = [necklace, { ...necklace, id: 'earrings-test', jewelryKind: 'earrings' }, { ...necklace, id: 'earrings-new', jewelryKind: 'earrings' },
+    { ...necklace, id: 'glasses-test', slot: 'accessories', category: 'accessories', accessoryKind: 'glasses' },
+    { ...necklace, id: 'scarf-test', slot: 'accessories', category: 'accessories', accessoryKind: 'scarves' }]
+  const inventory = new Map(entries.map(item => [item.id, item]))
+  let outfit = []
+  for (const id of ['pendant', 'earrings-test', 'glasses-test', 'scarf-test', 'earrings-new']) outfit = toggleItem(outfit, id, inventory)
+  assert.deepEqual(outfit, ['pendant', 'glasses-test', 'scarf-test', 'earrings-new'])
+  const memory = new Map()
+  const storage = { getItem: key => memory.get(key) ?? null, setItem: (key, value) => memory.set(key, value) }
+  writeWardrobe(storage, { ...initialWardrobe, current: outfit })
+  assert.deepEqual(readWardrobe(storage, inventory).current, outfit)
+})
+
+
+test('clothing search uses owned inventory, names and the same normalization as furniture', () => {
+  const inventory = wardrobeInventory('i.m.ulyana')
+  assert.deepEqual(filterGarments(inventory, 'top', '  ШЕЛК  ').map(item => item.id), ['rose'])
+  assert.deepEqual(filterGarments(inventory, 'skirt', 'ПЛИССЕ').map(item => item.id), ['pleats'])
+  assert.equal(filterGarments(inventory, 'bottom', 'ПЛИССЕ').length, 0)
+  assert.equal(filterGarments(wardrobeInventory('another-player'), 'shoes', 'Golden').length, 0)
+  assert.equal(filterGarments(inventory, 'shoes', 'Golden')[0].id, 'golden-heels')
+  assert.equal(filterGarments(inventory, 'accessories', '').length, 0)
+  assert.equal(filterGarments(inventory, 'top', 'несуществующая вещь').length, 0)
 })

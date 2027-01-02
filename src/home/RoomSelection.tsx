@@ -122,7 +122,7 @@ export function RoomSelection({ object, scene, onTransform, children }: {
           </div>
         </div>
       )}
-      <div ref={panel} className={`room-floating-controls${docked ? ' room-controls-docked' : ''}`}
+      <div ref={panel} className={`room-floating-controls${object.kind === 'avatar' ? ' room-avatar-controls' : ''}${docked ? ' room-controls-docked' : ''}`}
         style={{ left: position.x, top: position.y, visibility: field.x ? undefined : 'hidden' }}>
         {children}
       </div>

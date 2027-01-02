@@ -35,6 +35,8 @@ npm.cmd run dev
 
 ## Структура
 
+[Дизайн-система Muse Society](DESIGN_SYSTEM.md) описывает палитру, UI Kit, бренд-ассеты и визуальные проверки. Правила работы с интерфейсом для Codex закреплены в [AGENTS.md](AGENTS.md).
+
 ```text
 assets/source/        Исходные мастер-иллюстрации и оригинальный WebP
 assets/derived/       Фон салона для прототипа

@@ -1,7 +1,7 @@
-import { ArrowDown, ArrowUp, BringToFront, Eye, EyeOff, FlipHorizontal2, Lightbulb, PackageMinus, SendToBack, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, BringToFront, FlipHorizontal2, Lightbulb, PackageMinus, SendToBack, X } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { findFurniture } from './catalog.ts'
-import type { LayerShift, ObjectPatch, Room, RoomObject } from './model.ts'
+import type { LayerShift, ObjectPatch, RoomObject } from './model.ts'
 import { RoomButton } from './RoomButton.tsx'
 import { roomObjectName } from './RoomObjectView.tsx'
 
@@ -18,7 +18,7 @@ export function ObjectControls({
   shortcut?: ReactNode
 }) {
   return (
-    <section className="object-controls" aria-label="Инструменты выбранного объекта">
+    <section className={object.kind === 'avatar' ? 'object-controls avatar-controls' : 'object-controls'} aria-label="Инструменты выбранного объекта">
       <header>
         <h2>{roomObjectName(object)}</h2>
         <RoomButton className="home-tool" onAction={onDismiss} title="Снять выделение" aria-label="Снять выделение">
@@ -52,41 +52,6 @@ export function ObjectControls({
           </>
         )}
         {shortcut}
-      </div>
-    </section>
-  )
-}
-
-export function RoomLayers({
-  room, selectedId, onSelect, onDismiss,
-}: {
-  room: Room
-  selectedId: string | null
-  onSelect: (id: string) => void
-  onDismiss: () => void
-}) {
-  const counts = new Map<string, number>()
-  const rows = room.objects.map((object) => {
-    const name = roomObjectName(object)
-    if (object.kind === 'avatar') return { object, label: object.visible ? name : `${name} (скрыт)` }
-    const count = (counts.get(object.itemId) ?? 0) + 1
-    counts.set(object.itemId, count)
-    return { object, label: `${name} · ${count}` }
-  }).reverse()
-
-  return (
-    <section className="room-layers" id="room-layers" aria-label="Слои комнаты">
-      <header>
-        <h2>Слои комнаты</h2>
-        <RoomButton className="home-tool" aria-label="Закрыть список слоёв" onAction={onDismiss}><X size={15} /></RoomButton>
-      </header>
-      <div className="room-layer-rows">
-        {rows.map(({ object, label }) => (
-          <RoomButton key={object.id} aria-pressed={object.id === selectedId} onAction={() => onSelect(object.id)}>
-            {object.kind === 'avatar' && !object.visible ? <EyeOff size={14} /> : <Eye size={14} />}
-            {label}
-          </RoomButton>
-        ))}
       </div>
     </section>
   )

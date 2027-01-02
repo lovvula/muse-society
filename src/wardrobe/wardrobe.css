@@ -1,68 +1,17 @@
-.wardrobe {
-  position: absolute; z-index: 3; inset: 14px 14px 14px auto; width: clamp(310px, 30%, 368px);
-  display: flex; flex-direction: column; padding: 14px 16px; color: var(--plum);
-  border: 1px solid #fff9f4; border-radius: 18px; box-shadow: var(--lift);
-  background: linear-gradient(155deg, #fff8f4fa, #fcece6f7);
-  animation: reveal-closet .22s ease-out;
-}
-.wardrobe-left { left: 14px; right: auto; top: 72px; }
-.wardrobe :is(header, .outfit-actions, form, .look) { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.wardrobe h2 { font: 500 28px/1.1 var(--serif); margin: 0; letter-spacing: -.03em; }
-.wardrobe button:not(.primary-button) { background: transparent; border: 0; color: inherit; }
-.wardrobe button { touch-action: manipulation; }
-.wardrobe button:focus-visible { outline-offset: -2px; }
-.wardrobe button:disabled { opacity: .46; }
-.wardrobe .home-tool:hover { background: #f3dee3; }
-.closet-tabs { display: flex; gap: 16px; border-bottom: 1px solid var(--line); margin-top: 5px; }
-.closet-tabs button { font: 600 13px/1.3 "Segoe UI", sans-serif; padding: 8px 1px; }
-.closet-tabs button[aria-pressed=true] { color: var(--wine); box-shadow: 0 2px var(--rose); }
-.closet-scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #b88d9f transparent; }
-.closet-categories { display: flex; gap: 4px; flex-wrap: wrap; margin: 13px 0; }
-.closet-categories button, .outfit-actions button {
-  display: inline-flex; gap: 4px; align-items: center; border-radius: 30px;
-  padding: 6px 8px; font-size: 12px; line-height: 1.25;
-}
-.closet-categories button:not(.primary-button) { background: #eed5dd80; }
-.closet-categories button[aria-pressed=true] { background: var(--wine); color: white; }
-.closet-categories button:hover:not([aria-pressed=true]), .outfit-actions button:enabled:hover { background: #eed5dd; }
-.garments { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; animation: reveal-closet .18s ease-out; }
-.garments button:not(.primary-button) {
-  display: grid; justify-items: center; gap: 6px; position: relative; padding: 11px 4px 8px;
-  border-radius: 12px; border: 1px solid #ebd7d4; background: #fffaf7; font-size: 12px;
-}
-.garments button:hover { border-color: #c997aa; }
-.garments button[aria-pressed=true] { border-color: var(--wine); background: #f9e4e9; }
-.garments button > svg { width: 100%; height: clamp(78px, 9cqw, 120px); filter: drop-shadow(0 3px 3px #55273922); }
-.garments i { position: absolute; top: 7px; right: 7px; padding: 3px; display: grid; border-radius: 50%; color: white; background: var(--wine); }
-.wardrobe small { display: block; font-size: 11px; color: var(--muted); text-align: center; padding: 10px 0; }
-.wardrobe .garment-collection { padding: 0; line-height: 1.25; }
-.wardrobe footer { border-top: 1px solid var(--line); padding-top: 6px; font-size: 12px; }
-.outfit-actions { margin-bottom: 6px; }
-.wardrobe footer > .primary-button { width: 100%; }
-.wardrobe .primary-button { padding: 7px 12px; min-height: 36px; gap: 7px; }
-.wardrobe input { flex: 1; min-width: 0; padding: 8px; border-radius: 9px; color: inherit; border: 1px solid var(--line); font-size: 14px; }
-.wardrobe [role=alert] { padding-top: 6px; }
-.wardrobe [role=alert] button { text-decoration: underline; }
-.looks { display: grid; gap: 6px; padding-block: 12px; }
-.look > button:first-child { flex: 1; display: flex; align-items: center; gap: 10px; text-align: left; padding: 5px 10px; border-radius: 10px; background: #fffaf7; }
-.look > button[aria-pressed=true] { background: #f4dce4; }
-.look span { overflow-wrap: anywhere; flex: 1; font: 17px/1.2 var(--serif); }
-.look button:first-child > svg:first-child { width: 53px; height: 103px; }
-.wardrobe p { font-size: 14px; color: var(--muted); }
-@keyframes reveal-closet {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-@container (max-width: 900px) {
-  .wardrobe { position: static; width: auto; margin-top: 8px; padding: 9px 12px; }
-  .wardrobe h2 { font-size: 22px; }
-  .closet-tabs { margin-top: 0; }
-  .closet-scroll { flex: auto; max-height: clamp(185px, 100svh - 100cqw / var(--room-aspect) - 410px, 340px); }
-  .closet-categories { margin: 8px 0; }
-  .garments { grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 5px; }
-  .garments button > svg { height: 61px; }
-  .garments button:not(.primary-button) { padding: 6px 2px; font-size: 11px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .wardrobe, .garments { animation: none; }
-}
+/* Only wardrobe-specific content; visual primitives live in ui/catalogUI.css. */
+.clothing-catalog .panel-card { --panel-media-height: clamp(78px, 9cqw, 120px); }
+.saved-looks { display: grid; gap: var(--panel-space); }
+.saved-look { display: grid; grid-template-columns: minmax(0, 1fr) 28px; gap: var(--panel-space); align-items: start; }
+.saved-look .panel-card { --panel-media-height: 103px; width: 100%; }
+.look-remove { display: grid; place-items: center; width: 28px; height: 32px; border: 0; border-radius: 7px; color: var(--panel-muted); background: transparent; padding: 0; }
+.look-remove:hover { background: #f3dee3; }
+.outfit-actions { display: flex; justify-content: flex-end; }
+.outfit-actions button { display: flex; align-items: center; gap: 5px; padding: 4px 7px; min-height: 26px; border: 0; border-radius: var(--panel-pill-radius); background: transparent; color: var(--panel-text); font-size: 11px; }
+.outfit-actions button:hover:enabled { background: var(--panel-hover, #f5dfe6); }
+.outfit-actions button:disabled { opacity: .48; }
+.look-save-row, .look-save-row form { height: var(--panel-secondary-height); min-height: var(--panel-secondary-height); }
+.look-save-row form { display: flex; align-items: center; gap: 6px; margin: 0; }
+.look-save-row input { flex: 1; min-width: 0; height: 100%; padding: 6px 8px; border: 1px solid var(--panel-line); border-radius: 8px; color: var(--panel-text); background: var(--panel-control-bg, #fffaf7); font: 12px var(--panel-font); }
+.look-submit { display: grid; place-items: center; width: 32px; height: 100%; padding: 0; border: 1px solid var(--panel-line); border-radius: 8px; background: var(--panel-soft-bg, #f3e1e5); color: var(--panel-accent); }
+.catalog-note { text-align: center; font-size: 11px; }
+@container (max-width: 900px) { .clothing-catalog .panel-card { --panel-media-height: 61px; } }

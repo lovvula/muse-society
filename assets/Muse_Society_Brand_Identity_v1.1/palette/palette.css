@@ -1,0 +1,17 @@
+/* Brand tokens only; no global UI overrides. */
+:root {
+  --ms-plum: #593447;
+  --ms-wine: #8B4969;
+  --ms-muted: #745569;
+  --ms-line: #E8CCD0;
+  --ms-page-bg: #E8D1CC;
+  --ms-cream: #FFF8F4;
+  --ms-selected: #F9E4E9;
+  --ms-header-text: #FFF4EA;
+  --ms-header-gold: #EECDB8;
+  --ms-header-start: #482A3B;
+  --ms-header-middle: #694052;
+  --ms-header-end: #593348;
+  --ms-header-border: #7E5468;
+  --ms-header-gradient: linear-gradient(110deg, #482A3B, #694052 77%, #593348);
+}

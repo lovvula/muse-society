@@ -1,7 +1,9 @@
+import { JewelryPanel } from './JewelryPanel.tsx'
+import type { useWardrobe } from '../wardrobe/useWardrobe.ts'
 import { useState } from 'react'
 import type { CSSProperties } from 'react'
 import {
-  Check, Circle, Droplet, Ellipsis, Eye, Flower2, Heart, LockKeyhole, Maximize, Minimize,
+  Check, Circle, Droplet, Ellipsis, Eye, Flower2, Gem, Heart, LockKeyhole, Maximize, Minimize,
   Paintbrush, Redo2, ScanFace, Shirt, Smile, Sparkles, Undo2, Waves,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
@@ -19,6 +21,7 @@ const sectionButtons = [
   { id: 'body', label: 'Тело', Icon: Shirt, title: 'Выбери тип фигуры и оттенок кожи' },
   { id: 'appearance', label: 'Внешность', Icon: Smile, title: 'Настрой черты лица' },
   { id: 'hair', label: 'Прически', Icon: Waves, title: 'Выбери прическу и цвет волос' },
+  { id: 'jewelry', label: 'Украшения', Icon: Gem, title: 'Выбери украшения для персонажа' },
   { id: 'accessories', label: 'Аксессуары', Icon: Flower2, title: 'Выбери аксессуар для волос' },
 ] as const
 type Section = typeof sectionButtons[number]['id']
@@ -39,9 +42,9 @@ const icons: Partial<Record<GroupId, LucideIcon>> = {
   nose: Droplet, lips: Heart, freckles: Sparkles, moles: Ellipsis, hair: Waves,
 }
 
-function ChoiceGroup({
+export function ChoiceGroup({
   groupId, editor, outfit, filter = 'all',
-}: { groupId: GroupId; editor: Editor; outfit: Outfit; filter?: HairFilter }) {
+}: { groupId: GroupId; editor: Pick<Editor, 'appearance' | 'choose'>; outfit: Outfit; filter?: HairFilter }) {
   const group = getGroup(groupId)
   const options = group.choices.filter((choice) => filter === 'all' || choice.group === filter)
   const groupClass = options[0]?.swatch ? 'swatches'
@@ -87,19 +90,19 @@ function ChoiceGroup({
   )
 }
 
-export function Salon({ editor, layers, outfit }: { editor: Editor; layers: readonly Layer[]; outfit: Outfit }) {
-  const [section, setSection] = useState<Section>('body')
+export function Salon({ editor, layers, outfit, wardrobe }: { editor: Editor; layers: readonly Layer[]; outfit: Outfit; wardrobe: ReturnType<typeof useWardrobe> }) {
+  const [section, setSection] = useState<Section>(() => window.location.hash === '#salon-jewelry' ? 'jewelry' : 'body')
   const [faceTab, setFaceTab] = useState<FaceTab>('face')
   const [hairFilter, setHairFilter] = useState<HairFilter>('all')
   const [closeUp, setCloseUp] = useState(false)
   const currentSection = sectionButtons.find(({ id }) => id === section) ?? sectionButtons[0]
   const currentFace = faceTabs.find(({ id }) => id === faceTab) ?? faceTabs[0]
-  const statusText = editor.status === 'error' ? 'Не удалось сохранить в этом браузере.'
+  const statusText = section === 'jewelry' && wardrobe.failed ? 'Не удалось сохранить украшения.' : editor.status === 'error' ? 'Не удалось сохранить в этом браузере.'
     : editor.status === 'saved' ? 'Изменения сохранены'
       : editor.dirty ? 'Есть несохранённые изменения' : ''
 
   return (
-    <main className={section === 'appearance' ? 'salon-layout salon-appearance' : 'salon-layout'}>
+    <main className={(section === 'appearance' || section === 'jewelry') ? 'salon-layout salon-appearance' : 'salon-layout'}>
       <section className={`salon-stage ${closeUp ? 'is-close' : ''}`} aria-label="Примерочная"
         style={{ '--character-base-scale': CHARACTER_BASE_SCALE } as CSSProperties}>
         <div className="stage-backdrop" />
@@ -175,15 +178,16 @@ export function Salon({ editor, layers, outfit }: { editor: Editor; layers: read
               <ChoiceGroup groupId="hairColor" editor={editor} outfit={outfit} />
             </>
           )}
+          {section === 'jewelry' && <JewelryPanel wardrobe={wardrobe} />}
           {section === 'accessories' ? (
             <ChoiceGroup groupId="accessories" editor={editor} outfit={outfit} />
-          ) : section !== 'appearance' && (
+          ) : section !== 'appearance' && section !== 'jewelry' && (
             <p className="asset-note"><LockKeyhole size={14} /> Ячейки с замком ожидают отдельные ассеты.</p>
           )}
         </div>
         <footer className="panel-footer">
           <span className="save-status" role="status">{statusText}</span>
-          <button type="button" className="primary-button" onClick={editor.save}>
+          <button type="button" className="primary-button" onClick={() => { editor.save(); if (section === 'jewelry') wardrobe.save() }}>
             Сохранить изменения <Check size={18} />
           </button>
         </footer>

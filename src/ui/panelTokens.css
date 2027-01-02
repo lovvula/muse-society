@@ -1,0 +1,18 @@
+:is(.game-panel, .panel-theme) {
+  --panel-surface: linear-gradient(155deg, #fff8f4fa, #fcece6f7);
+  --panel-text: var(--plum); --panel-muted: var(--muted); --panel-accent: var(--wine); --panel-accent-hover: #7c405e;
+  --panel-line: var(--line); --panel-card-bg: var(--surface-cream); --panel-card-line: #ead3d7;
+  --panel-card-hover: #fffaf6; --panel-selection: #f9e4e9; --panel-scroll-thumb: #b88d9f;
+  --panel-hover: #f5dfe6; --panel-control-bg: #fffaf7; --panel-soft-bg: #f3e1e5; --panel-menu-bg: #fff4ef;
+  --panel-card-hover-border: #b57b97; --panel-secondary-border: #dfc5cc; --panel-secondary-hover-border: #c69cae;
+  --panel-accent-active: #6e3753; --panel-secondary-active: #ebd5de; --panel-on-accent: #fff9f6;
+  --panel-success: #70846b; --panel-error: #93465c;
+  --panel-radius: 18px; --panel-control-radius: 12px; --panel-card-radius: 12px; --panel-pill-radius: 99px;
+  --panel-space: 8px; --panel-padding: 14px 16px; --panel-font: "Segoe UI", Arial, sans-serif;
+  --panel-title-size: 28px; --panel-font-size: 12px; --panel-label-size: 11px;
+  --panel-icon-size: 14px; --panel-icon-stroke: 1.7; --panel-close-size: 34px;
+  --panel-primary-height: 44px; --panel-secondary-height: 36px;
+}
+@container (max-width: 900px) {
+  .game-panel { --panel-padding: 9px 12px; --panel-title-size: 22px; --panel-close-size: 28px; --panel-space: 6px; }
+}

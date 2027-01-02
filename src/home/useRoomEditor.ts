@@ -5,25 +5,30 @@ import { defaultRoom } from './model.ts'
 import type { Room } from './model.ts'
 import { readRoom, writeRoom } from './progress.ts'
 
-function load() {
+type RoomStorage = Pick<Storage, 'getItem' | 'setItem'>
+
+function load(storage?: RoomStorage) {
   try {
-    return readRoom(window.localStorage)
+    return readRoom(storage ?? window.localStorage)
   } catch {
     return defaultRoom
   }
 }
 
-export function useRoomEditor() {
-  const [history, setHistory] = useState(() => initialHistory(load()))
+export function useRoomEditor(storage?: RoomStorage) {
+  const [history, setHistory] = useState(() => initialHistory(load(storage)))
   const currentHistory = useRef(history)
-  const [saveStatus, setSaveStatus] = useState<'idle' | 'saved' | 'error'>('idle')
+  const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
 
   function persist(room: Room) {
+    setSaveStatus('saving')
     try {
-      writeRoom(window.localStorage, room)
+      writeRoom(storage ?? window.localStorage, room)
       setSaveStatus('saved')
+      return true
     } catch {
       setSaveStatus('error')
+      return false
     }
   }
 

@@ -1,0 +1,18 @@
+.game-panel {
+  --game-panel-gap: 14px;
+  --game-panel-top: var(--game-panel-gap);
+  --game-panel-width: clamp(310px, 30%, 368px);
+  position: absolute; z-index: 6;
+  inset: var(--game-panel-top) var(--game-panel-gap) var(--game-panel-gap) auto;
+  width: var(--game-panel-width); display: flex; flex-direction: column;
+  min-height: 0; padding: var(--panel-padding); overflow: hidden;
+  border: 1px solid #fff9f4; border-radius: var(--panel-radius); box-shadow: var(--lift);
+  background: var(--panel-surface); animation: game-panel-reveal 220ms ease-out both;
+}
+.game-panel.panel-left { left: var(--game-panel-gap); right: auto; }
+@container (max-width: 900px) {
+  .game-panel { --game-panel-width: min(310px, calc(100% - 2 * var(--game-panel-gap))); }
+}
+@container (max-width: 700px) { .game-panel { --game-panel-top: 62px; } }
+@keyframes game-panel-reveal { from { opacity: 0; transform: translateX(6px); } to { opacity: 1; transform: translateX(0); } }
+@media (prefers-reduced-motion: reduce) { .game-panel { animation: none; } }

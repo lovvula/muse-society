@@ -1,0 +1,143 @@
+{
+  "name": "Muse Society — Brand Identity",
+  "version": "1.1",
+  "source": "Brand Identity v1.0: approved master paths; current UI CSS audit supplied 2027-01-02",
+  "palette": {
+    "plum": "#593447",
+    "wine": "#8B4969",
+    "muted": "#745569",
+    "line": "#E8CCD0",
+    "page-bg": "#E8D1CC",
+    "cream": "#FFF8F4",
+    "selected": "#F9E4E9",
+    "header-text": "#FFF4EA",
+    "header-gold": "#EECDB8",
+    "header-start": "#482A3B",
+    "header-middle": "#694052",
+    "header-end": "#593348",
+    "header-border": "#7E5468"
+  },
+  "assets": [
+    {
+      "name": "logos/muse-society-plum",
+      "label": "Muse Society — plum",
+      "svg": "logos/muse-society-plum.svg",
+      "png": "logos/muse-society-plum.png",
+      "png_size": [
+        1920,
+        886
+      ]
+    },
+    {
+      "name": "logos/muse-society-inverted",
+      "label": "Muse Society — inverted",
+      "svg": "logos/muse-society-inverted.svg",
+      "png": "logos/muse-society-inverted.png",
+      "png_size": [
+        1920,
+        886
+      ]
+    },
+    {
+      "name": "monograms/ms-plum",
+      "label": "MS — plum",
+      "svg": "monograms/ms-plum.svg",
+      "png": "monograms/ms-plum.png",
+      "png_size": [
+        1024,
+        684
+      ]
+    },
+    {
+      "name": "monograms/ms-light",
+      "label": "MS — light",
+      "svg": "monograms/ms-light.svg",
+      "png": "monograms/ms-light.png",
+      "png_size": [
+        1024,
+        684
+      ]
+    },
+    {
+      "name": "icons/ms-icon-plum",
+      "label": "MS — plum icon",
+      "svg": "icons/ms-icon-plum.svg",
+      "png": "icons/ms-icon-plum.png",
+      "png_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "icons/ms-icon-pink",
+      "label": "MS — pink icon",
+      "svg": "icons/ms-icon-pink.svg",
+      "png": "icons/ms-icon-pink.png",
+      "png_size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "elements/sparkle",
+      "label": "Muse Society — sparkle",
+      "svg": "elements/sparkle.svg",
+      "png": "elements/sparkle.png",
+      "png_size": [
+        512,
+        512
+      ]
+    },
+    {
+      "name": "elements/heart",
+      "label": "Muse Society — heart",
+      "svg": "elements/heart.svg",
+      "png": "elements/heart.png",
+      "png_size": [
+        512,
+        471
+      ]
+    },
+    {
+      "name": "elements/orbit",
+      "label": "Muse Society — orbit",
+      "svg": "elements/orbit.svg",
+      "png": "elements/orbit.png",
+      "png_size": [
+        768,
+        401
+      ]
+    },
+    {
+      "name": "elements/pixel-cursor",
+      "label": "Muse Society — pixel cursor",
+      "svg": "elements/pixel-cursor.svg",
+      "png": "elements/pixel-cursor.png",
+      "png_size": [
+        369,
+        512
+      ]
+    },
+    {
+      "name": "favicon/favicon",
+      "label": "Muse Society — favicon",
+      "svg": "favicon/favicon.svg",
+      "png": "favicon/favicon.png",
+      "png_size": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "palette/palette",
+      "label": "Muse Society — palette",
+      "svg": "palette/palette.svg",
+      "png": "palette/palette.png",
+      "png_size": [
+        2100,
+        780
+      ]
+    }
+  ],
+  "reference": "reference/approved-brand-board-v1.0-original.png"
+}

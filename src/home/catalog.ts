@@ -1,3 +1,4 @@
+import { normalizeSearch } from '../ui/search.ts'
 import entries from './furniture.json' with { type: 'json' }
 
 export const categories = [
@@ -33,9 +34,9 @@ export function findFurniture(id: string) {
 }
 
 export function filterFurniture(category: Category, query: string) {
-  const search = query.trim().toLocaleLowerCase('ru').replaceAll('ё', 'е')
+  const search = normalizeSearch(query)
   return furniture.filter(({ category: itemCategory, name }) =>
     (category === 'all' || itemCategory === category)
-    && name.toLocaleLowerCase('ru').replaceAll('ё', 'е').includes(search),
+    && normalizeSearch(name).includes(search),
   )
 }

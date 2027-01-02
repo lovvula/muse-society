@@ -1,0 +1,7 @@
+.save-notice-slot { min-height: 17px; display: flex; justify-content: center; align-items: center; margin: 0; font-size: 11px; line-height: 17px; }
+.save-notice { display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: var(--panel-success, #70846b); animation: save-notice-in 250ms ease-out both; }
+.save-notice.save-error { color: var(--panel-error, #93465c); }
+.save-notice.is-leaving { animation: save-notice-out 300ms ease-in both; }
+@keyframes save-notice-in { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes save-notice-out { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .save-notice, .save-notice.is-leaving { animation: none; transform: none; } .save-notice.is-leaving { opacity: 0; } }

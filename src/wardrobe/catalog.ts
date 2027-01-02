@@ -1,11 +1,12 @@
+import { normalizeSearch } from '../ui/search.ts'
 import type { FootPose, Frame, Slot } from '../character/model.ts'
 
 export const categories = [
-  'top', 'bottom', 'dress', 'outerwear', 'shoes', 'bag', 'jewelry',
-] as const satisfies readonly Slot[]
+  'top', 'bottom', 'skirt', 'dress', 'outerwear', 'shoes', 'bag', 'accessories',
+] as const
 
 export type Category = typeof categories[number]
-type ItemCategory = Category | 'accessories'
+type ItemCategory = Exclude<Category, 'skirt'> | 'jewelry'
 export type GarmentLayer = {
   file: string
   frame?: Frame
@@ -18,6 +19,9 @@ export type GarmentLayer = {
 export type Garment = {
   id: string
   name: string
+  accessoryKind?: 'glasses' | 'headwear' | 'belts' | 'scarves' | 'gloves' | 'other'
+  salonOnly?: boolean
+  jewelryKind?: JewelryKind
   category: ItemCategory
   slot: ItemCategory
   subcategory: string
@@ -191,18 +195,37 @@ export const garments: readonly Garment[] = [
   }),
   sample('pendant', 'Камея', 'jewelry', 'Колье', '#ffdc91', 'pendant', [472, 237, 96, 114]),
   sample('bow', 'Бархат', 'accessories', 'Бант', '#b6375d', 'bow', [536, 30, 104, 100], {
-    layerSlot: 'above-hair',
+    layerSlot: 'above-hair', salonOnly: true,
   }),
 ]
 
-const wardrobeItems = garments.filter(item => item.category !== 'accessories')
+const wardrobeItems = garments.filter(item => !item.salonOnly)
 export const wardrobeById = new Map(wardrobeItems.map(item => [item.id, item]))
 export const ownedItems = wardrobeItems.filter(item => item.owned)
-export const accessories = garments.filter(item => item.owned && item.category === 'accessories')
+export const accessories = garments.filter(item => item.owned && item.category === 'accessories' && item.salonOnly)
 export const ownedById = new Map(ownedItems.map(item => [item.id, item]))
 
 export function wardrobeInventory(player: string): ReadonlyMap<string, Garment> {
   if (player !== 'i.m.ulyana') return ownedById
   return new Map(wardrobeItems.filter(item => item.owned || item.id === 'golden-heels')
     .map(item => [item.id, item]))
+}
+
+export const categoryLabels: Record<Category, string> = {
+  top: 'Футболки и топы', bottom: 'Брюки и джинсы', skirt: 'Юбки', dress: 'Платья',
+  outerwear: 'Верхняя одежда', shoes: 'Обувь', bag: 'Сумки', accessories: 'Аксессуары',
+}
+export function garmentCategory(item: Garment): Category | 'jewelry' {
+  return item.category === 'bottom' && /юбк/i.test(item.subcategory) ? 'skirt' : item.category
+}
+export const jewelryCategories = [
+  ['earrings', 'Серьги'], ['necklaces', 'Колье и цепочки'], ['rings', 'Кольца'],
+  ['bracelets', 'Браслеты'], ['piercing', 'Пирсинг'],
+] as const
+export type JewelryKind = typeof jewelryCategories[number][0]
+export function jewelryKind(item: Garment): JewelryKind { return item.jewelryKind ?? 'necklaces' }
+
+export function filterGarments(inventory: ReadonlyMap<string, Garment>, category: Category, query: string): Garment[] {
+  const search = normalizeSearch(query)
+  return [...inventory.values()].filter(item => garmentCategory(item) === category && normalizeSearch(item.name).includes(search))
 }

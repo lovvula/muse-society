@@ -1,11 +1,10 @@
 .home-layout {
-  --room-chrome: 272px;
+  /* Tool panels must not participate in the room's viewport sizing. */
+  --room-chrome: 110px;
   container-type: inline-size;
   width: min(calc(100% - 34px), calc(max(420px, 100svh - var(--room-chrome)) * var(--room-aspect)), 1720px);
   margin: 14px auto 18px;
 }
-.home-layout.inventory-collapsed { --room-chrome: 149px; }
-.home-layout:is(.mode-room, .mode-wardrobe) { --room-chrome: 110px; }
 .home-stage { position: relative; container-type: inline-size; }
 .home-layout :is(.home-tool, .primary-button, .round-button, .inventory-toggle,
   .inventory-categories button, .inventory-scroll, .inventory-search button, .room-layer-rows button) {
@@ -43,7 +42,7 @@
 }
 .room-flip-handle::after { width: 6px; height: 12px; border-radius: 5px; background: #f3d9e3; }
 .room-handle:is(:hover, :focus-visible)::after { background: #c788a5; }
-.room-floating-controls { position: absolute; z-index: 5; width: min(250px, calc(100% - 12px)); }
+.room-floating-controls { position: absolute; z-index: 5; width: min(218px, calc(100% - 12px)); }
 .room-scene:has(.room-controls-docked) { margin-bottom: 145px; }
 .room-object:focus-visible::after { content: ""; inset: 0; }
 .room-object[aria-pressed="true"]:focus-visible::after { content: none; }
@@ -71,22 +70,7 @@
 }
 .home-modes button:hover { background: #f4dce4; }
 .home-modes button[aria-pressed=true] { color: #fff9f6; background: linear-gradient(120deg, #a65d80, #864662); }
-@container (min-width: 901px) {
-  .mode-wardrobe .home-stage {
-    --wardrobe-width: clamp(310px, 30cqw, 368px);
-    display: grid; grid-template: "modes modes" auto "room closet" auto / minmax(0, 1fr) var(--wardrobe-width);
-    gap: 8px;
-  }
-  .mode-wardrobe .home-stage:has(.wardrobe-left) {
-    grid-template: "modes modes" auto "closet room" auto / var(--wardrobe-width) minmax(0, 1fr);
-  }
-  .mode-wardrobe .home-modes { grid-area: modes; position: static; justify-self: start; }
-  .mode-wardrobe .room-scene { grid-area: room; align-self: start; }
-  .mode-wardrobe .home-stage > .wardrobe {
-    grid-area: closet; position: static; width: auto; margin: 0;
-    max-height: calc((100cqw - var(--wardrobe-width) - 8px) / var(--room-aspect));
-  }
-}
+/* The desktop wardrobe overlays the room; it must never resize its artwork. */
 @container (max-width: 700px) {
   .home-modes { position: static; margin-bottom: 6px; padding: 3px; }
   .home-modes button { flex: 1; flex-direction: column; font-size: 11px; gap: 2px; padding: 4px 1px; }
@@ -233,3 +217,11 @@
   .inventory-toggle { width: 30px; padding: 0; }
   .inventory-card { flex-basis: 99px; }
 }
+
+/* Compact character tools; furniture controls retain their existing layout. */
+.room-floating-controls.room-avatar-controls { width: min(224px, calc(100% - 12px)); }
+.avatar-controls .object-actions { display: grid; grid-template-columns: repeat(4, 31px) minmax(0, 1fr); gap: 4px; }
+.avatar-controls .object-actions .avatar-framing { width: 100%; padding-inline: 4px; }
+.avatar-controls .object-actions svg { width: 17px; height: 17px; }
+
+.room-floating-controls:has(.object-actions > button:nth-child(7)) { width: min(252px, calc(100% - 12px)); }

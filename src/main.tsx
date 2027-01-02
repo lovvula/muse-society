@@ -1,6 +1,6 @@
-import { StrictMode, useEffect, useState } from 'react'
+import { lazy, StrictMode, Suspense, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Coins, FlaskConical, Gem, House, Scissors, ShoppingBag } from 'lucide-react'
+import { FlaskConical } from 'lucide-react'
 import { AssetLab } from './lab/AssetLab.tsx'
 import { CharacterRenderer } from './character/CharacterRenderer.tsx'
 import { characterLayers } from './character/catalog.ts'
@@ -11,12 +11,16 @@ import { useRoomEditor } from './home/useRoomEditor.ts'
 import { wardrobeInventory } from './wardrobe/catalog.ts'
 import { useWardrobe } from './wardrobe/useWardrobe.ts'
 import { Salon } from './salon/Salon.tsx'
+import { SiteHeader } from './ui/SiteHeader.tsx'
 import './styles.css'
 
+const DesignLab = import.meta.env.DEV ? lazy(() => import('./design-lab/DesignLab.tsx')) : null
+const DeveloperLinks = import.meta.env.DEV ? lazy(() => import('./design-lab/DeveloperLinks.tsx')) : null
 const player = 'i.m.ulyana'
 const inventory = wardrobeInventory(player)
 
-function currentPage(): 'lab' | 'home' | 'salon' {
+function currentPage(): 'lab' | 'home' | 'salon' | 'design' {
+  if (import.meta.env.DEV && /^#design-lab(?:\/|$)/.test(window.location.hash)) return 'design'
   if (window.location.hash === '#asset-lab') return 'lab'
   if (window.location.hash === '#home') return 'home'
   return 'salon'
@@ -36,40 +40,31 @@ function App() {
   }, [])
 
   useEffect(() => {
+    if (page === 'design') return
     const titles = { lab: 'Asset Lab', home: 'Мои апартаменты', salon: 'Салон красоты' }
     document.title = `Muse Society — ${titles[page]}`
   }, [page])
 
+  if (page === 'design') {
+    return DesignLab && <Suspense fallback={<p role="status">Загрузка…</p>}><DesignLab /></Suspense>
+  }
+
+  const assetLink = <a className="lab-link" href="#asset-lab" aria-current={page === 'lab' ? 'page' : undefined}>
+    <FlaskConical size={18} aria-hidden="true" /><span>Asset Lab</span>
+  </a>
   return (
     <>
-      <header className="site-header">
-        <a className="wordmark" href="#salon" aria-label="Muse Society — в салон">
-          <span>Muse<br />Society</span><span className="wordmark-star" aria-hidden="true">✦</span>
-        </a>
-        <div className="profile">
+      <SiteHeader page={page} profile={<div className="profile">
           <div className="profile-photo"><CharacterRenderer layers={layers} frame={cameras.profile} /></div>
           <span>{player}</span>
-        </div>
-        <nav className="top-nav" aria-label="Главное меню">
-          <a href="#home" aria-current={page === 'home' ? 'page' : undefined}><House size={19} /><span>Мой дом</span></a>
-          <a href="#salon" aria-current={page === 'salon' ? 'page' : undefined}>
-            <Scissors size={19} /><span>Салон красоты</span>
-          </a>
-          <button type="button" disabled title="В разработке"><ShoppingBag size={19} /><span>Бутики</span></button>
-        </nav>
-        <div className="balances" aria-label="Баланс">
-          <span className="balance"><span className="coin-symbol"><Coins size={15} /></span>2000 Coins</span>
-          <span className="balance"><span className="gem-symbol"><Gem size={17} /></span>50 Gems</span>
-        </div>
-        <a className="lab-link" href="#asset-lab" aria-current={page === 'lab' ? 'page' : undefined}>
-          <FlaskConical size={18} /><span>Asset Lab</span>
-        </a>
-      </header>
+        </div>} tools={DeveloperLinks
+          ? <Suspense fallback={assetLink}><DeveloperLinks assetCurrent={page === 'lab'} /></Suspense>
+          : assetLink} />
       {page === 'lab'
         ? <AssetLab key={editor.appearance.figure} figureId={editor.appearance.figure}
             baseLayers={characterLayers(editor.appearance)} />
         : page === 'home' ? <Home editor={roomEditor} layers={layers} wardrobe={wardrobe} appearance={editor.appearance} />
-          : <Salon editor={editor} layers={layers} outfit={wardrobe.current} />}
+          : <Salon editor={editor} layers={layers} outfit={wardrobe.current} wardrobe={wardrobe} />}
     </>
   )
 }
